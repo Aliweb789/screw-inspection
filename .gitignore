@@ -1,0 +1,8 @@
+.venv/
+data/mvtec_screw/*
+!data/mvtec_screw/.gitkeep
+data/my_screws/**/*.jpg
+data/my_screws/**/*.png
+__pycache__/
+.ipynb_checkpoints/
+*.pt
