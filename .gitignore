@@ -6,3 +6,5 @@ data/my_screws/**/*.png
 __pycache__/
 .ipynb_checkpoints/
 *.pt
+results/runs/*/test_maps.npy
+results/runs/*/recon_example.npy

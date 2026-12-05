@@ -1,0 +1,24 @@
+{
+ "image_auroc": 0.7550727608116417,
+ "per_type": {
+  "manipulated_front": {
+   "image_auroc": 0.7794715447154472
+  },
+  "scratch_head": {
+   "image_auroc": 0.7266260162601627
+  },
+  "scratch_neck": {
+   "image_auroc": 0.7385365853658536
+  },
+  "thread_side": {
+   "image_auroc": 0.6839872746553552
+  },
+  "thread_top": {
+   "image_auroc": 0.848356309650053
+  }
+ },
+ "threshold_val_max": 4.783045768737793,
+ "test_false_alarm_rate": 0.0,
+ "test_defect_recall": 0.05042016806722689,
+ "seconds_fit": 11.2
+}

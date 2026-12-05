@@ -1,0 +1,13 @@
+{
+ "method": "global",
+ "root": "data/mvtec_screw/screw",
+ "size": 256,
+ "seed": 0,
+ "n_val": 20,
+ "epochs": 60,
+ "latent_ch": 32,
+ "normalize": true,
+ "backbone": "wide_resnet50_2",
+ "name": "global_s256_seed0_norm",
+ "git": "9650ad0"
+}
