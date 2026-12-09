@@ -36,3 +36,27 @@ Observations
 - Operating point: threshold = max over 20 val-good scores catches only 5-11% of defects (recall) with 0-5% false alarms: 20 val images is too few and the val max is dominated by train/test brightness shift. A val set with no defects cannot tell us where to put the threshold.
 - Sanity: eval.py self-test: perfect maps -> 1/1/1; random -> .55/.50/.156 (theory for PRO ~0.15); big-found/small-missed -> pixel AUROC .996 vs PRO .500.
 - Env note: faiss search segfaults on macOS multi-threaded with torch (OpenMP); pinned faiss to 1 thread. Needs SSL_CERT_FILE=$(python -c "import certifi;print(certifi.where())") for torchvision weight download.
+
+---
+## M3: PatchCore from scratch (src/features.py, src/patchcore.py, src/run_patchcore.py)
+Config: WRN50 ImageNet (frozen), layers 2+3, 3x3 local aggregation, bilinear-upsample L3 to L2 grid (32x32 @256px), concat 1536 -> channel-avg-pool to 1024-d,
+greedy coreset 10% (random-proj 128-d, seed 0) of 307,200 patches -> 30,720 x 1024 (126 MB), exact 1-NN (L2), bilinear upsample + Gaussian sigma 4, image score = max of map.
+No centre crop (full 256x256 frame, so defects near the border are kept). Fit on 300 good, 20 good held out (val), test 160. Seed 0, single run.
+Protocol decision (user): report BOTH. "official" = raw images (comparable to published); "norm" = per-image median-brightness normalisation to 200 (exploratory, label-free).
+
+| run | image AUROC | pixel AUROC | PRO | test FPR@thr | recall@thr | fit s | ms/img infer |
+|---|---|---|---|---|---|---|---|
+| patchcore_s256_L23_c0.1_seed0 (official) | 0.946 | 0.991 | 0.948 | 0.024 | 0.748 | 145 | 99 |
+| patchcore_s256_L23_c0.1_norm_seed0 (exploratory) | 0.943 | 0.991 | 0.947 | 0.024 | 0.689 | 149 | 100 |
+
+Per type (official) image / pixel / PRO: manipulated_front .915/.993/.973 | scratch_head .930/.993/.976 | scratch_neck .984/.999/.994 | thread_side .901/.984/.915 | thread_top .998/.998/.989.
+Recall at the val-max threshold: scratch_neck .92, thread_top 1.00, manipulated_front .62, scratch_head .62, thread_side .57.
+
+Observations
+- Local patch features fix what the baselines could not: image AUROC 0.81 (AE) / 0.70 (global) -> 0.946; pixel 0.991; PRO 0.948. The map points at defects, not at the whole screw (results/m3_patchcore_heatmaps.png).
+- Confound check (lighting): official vs normalised protocols agree (0.946 vs 0.943); on-screw-only pixel AUROC 0.976 (AE: 0.907); within-class score-brightness correlation r=-0.05 (good), r=0.22 (defective). Median test-good score .799 vs val-good .773: only slightly higher. Evidence PatchCore is NOT exploiting the brightness gap, and that the gap costs it little. (Not proof; r=0.22 on defective images is mild.)
+- Gap vs published: I recall the paper's screw category at roughly 98% image AUROC (verify against the paper's per-class table; I am quoting from memory). We are ~3-4 points lower. Candidate causes, UNTESTED until M5: (a) 256px full frame vs paper's 256->224 centre-crop pipeline details, (b) 300 of 320 train images (20 held out), (c) single seed / coreset randomness, (d) no 512-px or ensemble variants, (e) the lighting shift on test/good.
+- Weakest type: thread_side (img .901, PRO .915): thin fragmentary defect (~0.26% area, 3 specks); in the median example the hottest region is far from the defect. Easiest: thread_top, scratch_neck.
+- Operating point: threshold = max over 20 val-good scores -> 2.4% false alarms, 75% recall. Good-only validation still gives an arbitrary threshold; M6 will use a cost argument.
+- Cost: bank 126 MB, fit 145 s (coreset ~140 s of it), inference ~99 ms/img on MPS (torch exact search). FAISS exact search agrees with torch search to 2.5e-6 (src/faiss_check.py, run in a torch-free process).
+- Engineering notes: (1) greedy coreset naive form (P-P[j]) cost 45 ms/iter (~23 min); |a|^2+|b|^2-2a.b mat-vec form 4.8 ms/iter (2.5 min); (2) first attempt stalled from memory pressure on 16 GB (duplicate feature copies), fixed by preallocation and batched scoring; (3) faiss and torch cannot safely share a process on this Mac (libomp), so FAISS is used only for the isolated equivalence check; (4) MPS lacks non-divisible adaptive_avg_pool1d, replaced by an equivalent pooling-matrix matmul (verified allclose).
