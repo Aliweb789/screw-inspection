@@ -306,3 +306,25 @@ Refactor note: moving the graph into src/deploy_model.py changed export_coreml.p
 ### M7d: CoreML wired into the demo
 src/infer.py: new CoreMLDetector (same interface as Detector; fp32 model, compute units ALL, the configuration verified identical to PyTorch in M7b). src/demo.py: a backend selector (CoreML default when results/models/screw_L2_256_fp32.mlpackage exists, else PyTorch only), both detectors warmed up at launch (first call otherwise 3-10x slower: 190 ms CoreML, 448 ms PyTorch seen in the browser), threshold and heatmap scale shared.
 Checked: demo --selftest on 6 images x 2 backends gives identical scores and verdicts (e.g. 0.891, 1.063, 0.896, 1.313, 1.372, 1.401); backend switch exercised in the browser UI and through the Gradio API. Latency through the live demo (warm, one image): CoreML 49.9 ms vs PyTorch/MPS 70.0 ms total. That is a smaller gap than the benchmark (37 vs 81 ms) because the demo path adds resizing and the single-call timings are noisy; I measured one image 3 times, not a distribution.
+
+---
+## M7e: ONNX with a dynamic batch dimension
+Code: src/deploy_model.py (`Full(dynamic_batch=True)`), src/export_onnx.py (now exports a batch axis, min 1, max 64), results/m7_onnx_check.json. Input `image` (batch,3,256,256), outputs `anomaly_map` (batch,1,256,256) and `score` (batch,). To keep memory bounded the memory-bank search runs in 8 chunks of 3,840 bank vectors (a naive version would need B x 1024 x 30,720 floats = 126 MB per image for the distance matrix; chunked: 16 MB per image). The fixed-batch-1 graph used by CoreML is unchanged (checked in PyTorch: dynamic B=1 and B=3 give the same scores as fixed batch 1, diff 0.0; map diff 1.2e-6; I did not re-export or re-test CoreML after this edit).
+All 160 test images, scored in batches of B (last batch smaller when B does not divide 160, e.g. B=7 and 32), against the PyTorch path:
+| provider | B | ms/image (run 2) | images/s | max abs score diff | image AUROC | flips |
+|---|---|---|---|---|---|---|
+| CPU | 1 | 212 (run 1: 151) | 4.7 | <1e-5 | 0.9713 | 0 |
+| CPU | 2 | 253 (202) | 4.0 | <1e-5 | 0.9713 | 0 |
+| CPU | 7 | 228 (185) | 4.4 | <1e-5 | 0.9713 (pixel 0.9944, PRO 0.9607) | 0 |
+| CPU | 16 | 226 (191) | 4.4 | <1e-5 | 0.9713 | 0 |
+| CPU | 32 | 245 (202) | 4.1 | <1e-5 | 0.9713 | 0 |
+| CoreML provider | 1 | 96 (83) | 10.5 | 0.0029 | 0.9711 | 0 |
+| CoreML provider | 2 | 90 (77) | 11.1 | 0.0029 | 0.9711 | 0 |
+| CoreML provider | 7 | 107 (148) | 9.3 | 0.0029 | 0.9711 (pixel 0.9944, PRO 0.9608) | 0 |
+| CoreML provider | 16 | 848 (run 1 only) | 1.2 | 0.0029 | 0.9711 | 0 |
+| CoreML provider | 32 | did not finish (run 1 was stopped) | - | - | - | - |
+Findings
+1. Correct: dynamic batching gives the same scores for every batch size (CPU exactly, CoreML provider within 0.003, no decision flips).
+2. NO throughput gain, honestly: per-image time does not fall with batch size (CPU gets slightly worse, ~150-210 ms at B=1 to ~190-245 ms at B=16-32). The work is already dominated by a large matrix multiplication per image (1024 x 512 by 512 x 30,720), so batching has nothing left to amortise on this CPU; chunking the bank search may add a little cost. Batching is useful for API convenience (one call for many images), not for speed here. Another machine (GPU with CUDA) may behave differently: untested.
+3. onnxruntime's CoreML provider is bad at larger batches: 848 ms/image at B=16 (about 9x slower than B=2) and B=32 did not finish in ~9 minutes (the run was killed when the session was interrupted; cause not investigated, likely a recompile/fallback for each new input shape). For Apple hardware use batch <= 7 with that provider, or the native CoreML model (batch 1).
+4. Run-to-run noise is large (CPU B=1: 151 ms in run 1, 212 ms in run 2, same code and machine; other apps were running). Treat latencies as +/-30%; the correctness results are exact in both runs.

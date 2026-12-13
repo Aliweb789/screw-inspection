@@ -1,22 +1,74 @@
 {
- "CPUExecutionProvider": {
-  "active": "CPUExecutionProvider",
-  "median_ms": 151.62824996514246,
-  "p95_ms": 175.8052226097788,
-  "max_abs_score_diff": 4.76837158203125e-06,
-  "image_auroc": 0.9713055954088953,
-  "flips": 0,
-  "pixel_auroc": 0.9943728276657617,
-  "pro": 0.9606686573486158
- },
- "CoreMLExecutionProvider": {
-  "active": "CoreMLExecutionProvider",
-  "median_ms": 78.68135452736169,
-  "p95_ms": 91.32905207225122,
-  "max_abs_score_diff": 0.001938939094543457,
-  "image_auroc": 0.9713055954088953,
-  "flips": 0,
-  "pixel_auroc": 0.9943824173806707,
-  "pro": 0.9607565240884813
- }
+ "CPUExecutionProvider": [
+  {
+   "batch": 1,
+   "ms_per_image": 212.33855488535482,
+   "images_per_s": 4.709460326410891,
+   "max_abs_score_diff": 4.76837158203125e-06,
+   "image_auroc": 0.9713055954088953,
+   "flips": 0
+  },
+  {
+   "batch": 2,
+   "ms_per_image": 252.99369714120985,
+   "images_per_s": 3.9526676407351142,
+   "max_abs_score_diff": 4.0531158447265625e-06,
+   "image_auroc": 0.9713055954088953,
+   "flips": 0
+  },
+  {
+   "batch": 7,
+   "ms_per_image": 228.2142434945854,
+   "images_per_s": 4.381847446010643,
+   "max_abs_score_diff": 4.0531158447265625e-06,
+   "image_auroc": 0.9713055954088953,
+   "flips": 0,
+   "pixel_auroc": 0.9943728213272819,
+   "pro": 0.960668638724629
+  },
+  {
+   "batch": 16,
+   "ms_per_image": 226.3259442690469,
+   "images_per_s": 4.418406397152778,
+   "max_abs_score_diff": 4.0531158447265625e-06,
+   "image_auroc": 0.9713055954088953,
+   "flips": 0
+  },
+  {
+   "batch": 32,
+   "ms_per_image": 245.08687865600223,
+   "images_per_s": 4.08018579160076,
+   "max_abs_score_diff": 4.0531158447265625e-06,
+   "image_auroc": 0.9713055954088953,
+   "flips": 0
+  }
+ ],
+ "CoreMLExecutionProvider": [
+  {
+   "batch": 1,
+   "ms_per_image": 95.47490470213233,
+   "images_per_s": 10.473956513702245,
+   "max_abs_score_diff": 0.0028645992279052734,
+   "image_auroc": 0.9711006353761017,
+   "flips": 0
+  },
+  {
+   "batch": 2,
+   "ms_per_image": 90.21329037932446,
+   "images_per_s": 11.084841222343721,
+   "max_abs_score_diff": 0.0028645992279052734,
+   "image_auroc": 0.9711006353761017,
+   "flips": 0
+  },
+  {
+   "batch": 7,
+   "ms_per_image": 107.2076734228176,
+   "images_per_s": 9.327690528793477,
+   "max_abs_score_diff": 0.0028645992279052734,
+   "image_auroc": 0.9711006353761017,
+   "flips": 0,
+   "pixel_auroc": 0.9943826950513354,
+   "pro": 0.960750486506938
+  }
+ ]
 }

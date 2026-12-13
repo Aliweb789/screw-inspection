@@ -1,0 +1,20 @@
+[torch.onnx] Obtain model graph for `Full([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `Full([...]` with `torch.export.export(..., strict=False)`... ✅
+[torch.onnx] Run decompositions...
+[torch.onnx] Run decompositions... ✅
+[torch.onnx] Translate the graph into ONNX...
+[torch.onnx] Translate the graph into ONNX... ✅
+[torch.onnx] Optimize the ONNX graph...
+[torch.onnx] Optimize the ONNX graph... ✅
+exported in 3s; files: [('screw_L2_256.onnx.data', 79.5), ('screw_L2_256.onnx', 0.2)]
+onnx.checker OK; opset 18 | input shape ['batch', 3, 256, 256]
+CPUE B= 1:  212.3 ms/img (  4.7 img/s) | max score diff 0.00000 | image AUROC 0.9713 | flips 0
+CPUE B= 2:  253.0 ms/img (  4.0 img/s) | max score diff 0.00000 | image AUROC 0.9713 | flips 0
+CPUE B= 7:  228.2 ms/img (  4.4 img/s) | max score diff 0.00000 | image AUROC 0.9713 | flips 0 | pixel 0.9944 PRO 0.9607
+CPUE B=16:  226.3 ms/img (  4.4 img/s) | max score diff 0.00000 | image AUROC 0.9713 | flips 0
+CPUE B=32:  245.1 ms/img (  4.1 img/s) | max score diff 0.00000 | image AUROC 0.9713 | flips 0
+2026-12-13 20:04:37.172 Python[94630:19637571] 2026-12-13 20:04:37.171264 [W:onnxruntime:, coreml_execution_provider.cc:141 GetCapability] CoreMLExecutionProvider::GetCapability, number of partitions supported by CoreML: 5 number of nodes in the graph: 121 number of nodes supported by CoreML: 88
+Core B= 1:   95.5 ms/img ( 10.5 img/s) | max score diff 0.00286 | image AUROC 0.9711 | flips 0
+Core B= 2:   90.2 ms/img ( 11.1 img/s) | max score diff 0.00286 | image AUROC 0.9711 | flips 0
+Core B= 7:  107.2 ms/img (  9.3 img/s) | max score diff 0.00286 | image AUROC 0.9711 | flips 0 | pixel 0.9944 PRO 0.9608
+reference PyTorch/MPS image AUROC 0.9713
