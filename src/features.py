@@ -68,3 +68,33 @@ class FeatureExtractor:
 
     def __call__(self, images, bs=16):
         return torch.cat(list(self.batches(images, bs)))
+
+
+class ViTExtractor:
+    """DINO ViT patch tokens as PatchCore features (same interface as FeatureExtractor).
+    ViTs have no strides/pyramid: every block keeps the same grid (input/16). Early blocks are local/texture-like,
+    late blocks global/semantic, so we again take two MID blocks and average-pool 3x3 for neighbourhood context.
+    `layers` = 0-based block indices (ViT-S/16 has 12). DINO is self-supervised (no ImageNet labels)."""
+    def __init__(self, name="vit_small_patch16_224.dino", blocks=(5, 8), pool=3):
+        import timm
+        self.dev = get_device(); self.blocks, self.pool = tuple(blocks), pool
+        self.net = timm.create_model(name, pretrained=True, dynamic_img_size=True).to(self.dev).eval()
+        self.mean = torch.tensor(MEAN, device=self.dev).view(1, 3, 1, 1); self.std = torch.tensor(STD, device=self.dev).view(1, 3, 1, 1)
+
+    @torch.no_grad()
+    def _batch(self, x):
+        fs = self.net.forward_intermediates(x, indices=list(self.blocks), norm=False, intermediates_only=True, output_fmt="NCHW")
+        fs = [F.avg_pool2d(f, self.pool, 1, self.pool // 2) if self.pool > 1 else f for f in fs]
+        return torch.cat(fs, 1).permute(0, 2, 3, 1)
+
+    def batches(self, images, bs=16):
+        for i in range(0, len(images), bs):
+            x = torch.from_numpy(images[i:i + bs]).permute(0, 3, 1, 2).float().to(self.dev) / 255.0
+            yield self._batch((x - self.mean) / self.std).cpu()
+
+    def __call__(self, images, bs=16): return torch.cat(list(self.batches(images, bs)))
+
+
+def make_extractor(backbone, layers, out_dim, pool):
+    if backbone.startswith("vit") or "dino" in backbone: return ViTExtractor(backbone, layers, pool)
+    return FeatureExtractor(backbone, layers, out_dim, pool)

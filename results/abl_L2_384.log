@@ -1,0 +1,3 @@
+abl_L2_384: fit 300 good | val 20 good | test 160 (119 defective)
+patch features: 300 imgs -> 691,200 patches x 512d (1.42 GB)
+  coreset 5,000/69,120  (41s)

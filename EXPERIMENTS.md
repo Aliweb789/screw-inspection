@@ -142,3 +142,10 @@ Readout against the pre-registered hypotheses
 - Thresholding: the same rule (max of 20 held-out good scores) gives wildly different operating points on near-identical rankings: FPR 0.045 (A) / 0.182 (B) / 0.091 (C) / 0.000 with recall 0.968 (D). Perfect ranking does not give a usable threshold; 20 good validation images are too few. Carry into M6.
 - "Too good to be true" checks: no identical-bytes or near-duplicate leakage between train and test (the only sanity "errors" are MVTec's repeated 000.png file names); the background-brightness gap is only ~1.8 of 255 levels (AUROC 0.91), far smaller than screw's 15; 0.999-1.000 on metal_nut is in line with what published PatchCore reports for this category (from memory: ~99.9-100%). Residual risk: the small brightness gap may add a little; not ablated (per-image median normalisation is unsuitable for a black background).
 - Open items in M5: DINO/ViT backbone (needs weight download); L2@384 on screw (D was only run on metal_nut); own-data ablations skipped (decision: no own photos).
+
+---
+## M5c: PRE-REGISTERED DINO ViT backbone (written before any DINO result)
+Backbone: timm vit_small_patch16_224.dino (DINO ViT-S/16, self-supervised, Apache-2.0, 86.7 MB). Features: blocks 5 and 8 (0-based, 6th and 9th of 12), concatenated -> 768-d, 3x3 avg-pool, dynamic positional-embedding interpolation, coreset 10%, seed 0. ONE config, chosen a priori (mid blocks, by analogy with CNN layers 2+3); not tuned.
+Runs: screw @448 (28x28 grid, comparable patch count to CNN @256), screw @256 (16x16 grid, coarse), metal_nut @448 (held-out check).
+Hypotheses: H4 DINO@448 on screw lands within the CNN range (image AUROC ~0.94-0.98); H5 DINO@256 is clearly worse than @448 because a 16-px patch grid on a 256 image is too coarse for 0.3%-area defects (same trend as CNN resolution ablation).
+Comparison caveat: ViT and CNN differ in input resolution requirement and patch stride (16 vs 8), so "backbone" here also changes the effective feature resolution.

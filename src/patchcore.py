@@ -1,7 +1,7 @@
 """PatchCore from scratch (Roth et al., CVPR 2022): memory bank of normal patch features + nearest-neighbour distance."""
 import time, numpy as np, torch, torch.nn.functional as F
 from scipy.ndimage import gaussian_filter
-from .features import FeatureExtractor, get_device
+from .features import make_extractor, get_device
 
 
 def greedy_coreset(P, m, seed=0, log=print):
@@ -36,7 +36,7 @@ def nn_dist(bank, q, backend="torch", chunk=None):
 class PatchCore:
     def __init__(self, backbone="wide_resnet50_2", layers=(2, 3), out_dim=1024, coreset=0.1, pool=3,
                  sigma=4, backend="torch", seed=0, log=print):
-        self.fx = FeatureExtractor(backbone, layers, out_dim, pool)
+        self.fx = make_extractor(backbone, layers, out_dim, pool)
         self.coreset, self.sigma, self.backend, self.seed, self.log = coreset, sigma, backend, seed, log
         self.bank = None
 
