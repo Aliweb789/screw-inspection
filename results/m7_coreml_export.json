@@ -1,10 +1,10 @@
 {
  "fp32": {
   "path": "results/models/screw_L2_256_fp32.mlpackage",
-  "convert_s": 1.7
+  "convert_s": 1.6
  },
  "fp16": {
   "path": "results/models/screw_L2_256_fp16.mlpackage",
-  "convert_s": 3.8
+  "convert_s": 3.9
  }
 }

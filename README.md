@@ -70,7 +70,7 @@ python src/demo.py          # Gradio at http://127.0.0.1:7860 (local only)
 python src/latency.py       # per-stage latency report
 ```
 
-The demo shows the anomaly map on a fixed colour scale, score vs a threshold slider, a "borderline" warning, a per-stage latency table, and a dropdown that applies the stress tests so you can watch the model fail. Batch-1 latency on this Mac: **81 ms on the GPU (MPS), 103 ms on CPU**. 55 % of it is nearest-neighbour search, not the CNN. A CoreML export (`python src/export_coreml.py`, one model containing backbone, memory bank, search and smoothing) runs in **27-37 ms** with the same accuracy in fp32; testing found an all-zero-output bug on CPU-only and a precision problem for fp16 on CPU (details in `EXPERIMENTS.md` M7b). ONNX export was not done.
+The demo shows the anomaly map on a fixed colour scale, score vs a threshold slider, a "borderline" warning, a per-stage latency table, and a dropdown that applies the stress tests so you can watch the model fail. Batch-1 latency on this Mac: **81 ms on the GPU (MPS), 103 ms on CPU**. 55 % of it is nearest-neighbour search, not the CNN. A CoreML export (`python src/export_coreml.py`, one model containing backbone, memory bank, search and smoothing) runs in **27-37 ms** with the same accuracy in fp32; testing found an all-zero-output bug on CPU-only and a precision problem for fp16 on CPU (details in `EXPERIMENTS.md` M7b). An ONNX export (`python src/export_onnx.py`) is equally accurate but not faster on a Mac (152 ms with onnxruntime CPU, 79 ms with its CoreML provider); it is for portability, and was only tested on this machine.
 
 ## anomalib comparison and a logical anomaly (Milestone 8)
 
@@ -94,7 +94,7 @@ The "two screws" logical-anomaly test is **inconclusive**: the pasted screws lea
 - Fix the robustness gaps: blur/noise augmentation of the bank, cropping to the object, per-image score normalisation. Each is a hypothesis, none is tested.
 - A real logical-anomaly test (MVTec LOCO) and a method that sees layout, not just patches.
 - Own photos with the capture protocol, a locked rig and shuffled capture order, then re-run the sanity script before any model.
-- Trim the backbone to the layers actually used, try a smaller coreset for speed, and export to ONNX.
+- Try a smaller coreset for speed, test the ONNX model on a CUDA or Linux machine, and add dynamic batching / quantisation.
 - Investigate the unexplained +0.016 vs anomalib (k=9 re-weighting?) and the remaining gap to published numbers.
 
 ## Repository map

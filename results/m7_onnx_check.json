@@ -1,0 +1,22 @@
+{
+ "CPUExecutionProvider": {
+  "active": "CPUExecutionProvider",
+  "median_ms": 151.62824996514246,
+  "p95_ms": 175.8052226097788,
+  "max_abs_score_diff": 4.76837158203125e-06,
+  "image_auroc": 0.9713055954088953,
+  "flips": 0,
+  "pixel_auroc": 0.9943728276657617,
+  "pro": 0.9606686573486158
+ },
+ "CoreMLExecutionProvider": {
+  "active": "CoreMLExecutionProvider",
+  "median_ms": 78.68135452736169,
+  "p95_ms": 91.32905207225122,
+  "max_abs_score_diff": 0.001938939094543457,
+  "image_auroc": 0.9713055954088953,
+  "flips": 0,
+  "pixel_auroc": 0.9943824173806707,
+  "pro": 0.9607565240884813
+ }
+}

@@ -288,3 +288,17 @@ Findings
 3. fp16 is NOT free on every backend: with the norm-trick distance (|a|^2+|b|^2-2ab) fp16 cancellation errors on CPU-only flip 14/160 decisions (AUROC 0.9633) while GPU/ANE fp16 stay within 0.007. For a deployment that cannot pin compute units, use fp32 (same speed class on GPU/ANE: 36 ms) or pin fp16 to GPU/ALL.
 4. Tested only on this Mac (Apple Silicon) and macOS target 13. Not tested on iOS or Intel. ONNX export still not done.
 Not wired into the Gradio demo (demo uses the PyTorch path).
+
+---
+## M7c: ONNX export (fast config; onnx 1.23.2, onnxruntime 1.32.0, onnxscript 0.7.2 installed with the user's OK)
+Code: src/deploy_model.py (the shared export graph, now used by both exporters), src/export_onnx.py (export + verification), results/m7_onnx_check.json. Model: results/models/screw_L2_256.onnx (147 KB graph) + screw_L2_256.onnx.data (80 MB weights and memory bank), opset 18, git-ignored. BOTH files must stay in the same folder. Input `image` float32 (1,3,256,256) RGB in [0,1] (no 0-255 scaling inside, unlike the CoreML model); outputs `anomaly_map`, `score`. Uses a plain min-reduction (not the topk workaround CoreML needed); onnx.checker passes.
+Verified on all 160 test images against the PyTorch path:
+| onnxruntime provider | median ms (p95) | max abs score diff | image AUROC | pixel / PRO | decision flips at 1.191 |
+|---|---|---|---|---|---|
+| CPU | 151.6 (176) | <1e-5 | 0.9713 | 0.9944 / 0.9607 | 0 |
+| CoreML (GPU/ANE via ORT; 78 of 84 graph nodes offloaded, 5 partitions) | 78.7 (91) | 0.0019 | 0.9713 | 0.9944 / 0.9608 | 0 |
+Findings
+1. Same accuracy: exports are faithful (identical AUROC, no flipped decisions). No CPU reduce bug here (min works in onnxruntime), the CoreML issue was specific to CoreML's CPU backend.
+2. Speed is NOT a win on this Mac: ORT CPU 152 ms is slower than PyTorch on CPU (103 ms, M7) and the native CoreML export (27-37 ms); ORT's CoreML provider (79 ms) is about equal to PyTorch/MPS (81 ms) and 2x slower than native CoreML because the graph is split into 5 partitions with 6 nodes staying on CPU. ONNX is for portability (Linux/Windows/CUDA, other runtimes), not for speed on Apple Silicon. Not tested on any non-Mac machine or with other providers (CUDA, TensorRT, OpenVINO).
+3. Only fp32; no quantisation, no dynamic batch (batch fixed at 1, 256x256).
+Refactor note: moving the graph into src/deploy_model.py changed export_coreml.py; I re-exported CoreML and spot-checked scores (0.8882, 1.0582, 0.8901 on CPU-only and all units; same as the research path); I did not rerun the full 160-image CoreML check.
