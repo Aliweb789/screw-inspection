@@ -15,7 +15,7 @@ Dataset-level checks:
            good from defective test images, or train-good from test-good (warning): the MVTec `screw` trap.
 Exit code 1 if any error. Writes results/my_screws_sanity.csv (one row per image).
 """
-import argparse, csv, hashlib, sys, tempfile
+import argparse, csv, hashlib, json, sys, tempfile
 from pathlib import Path
 import numpy as np, cv2
 from sklearn.metrics import roc_auc_score
@@ -33,9 +33,19 @@ def list_images(root):
     return out
 
 
-def analyse(path, max_side=512):
+def crop_img(im, crop):
+    if crop is None: return im
+    x, y, w, h = crop
+    return im[y:y + h, x:x + w]
+
+
+def analyse(path, max_side=512, crop=None):
     im = cv2.imread(str(path))                          # applies EXIF orientation
     if im is None: return None
+    oh, ow = im.shape[:2]
+    if crop is not None and (crop[0] < 0 or crop[1] < 0 or crop[0] + crop[2] > ow or crop[1] + crop[3] > oh):
+        return dict(bad_crop=True, w=ow, h=oh)
+    im = crop_img(im, crop)
     h, w = im.shape[:2]; s = max_side / max(h, w)
     g = cv2.cvtColor(cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
     bg = float(np.median(g))                            # assumes paper fills > half the frame
@@ -49,7 +59,7 @@ def analyse(path, max_side=512):
     else:
         area, cx, cy, border = 0.0, np.nan, np.nan, False
     thumb = cv2.resize(g, (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32)
-    return dict(w=w, h=h, bg=bg, sharp=float(cv2.Laplacian(g, cv2.CV_64F).var()), area=area, cx=cx, cy=cy,
+    return dict(w=ow, h=oh, bg=bg, sharp=float(cv2.Laplacian(g, cv2.CV_64F).var()), area=area, cx=cx, cy=cy,
                 border=border, md5=hashlib.md5(Path(path).read_bytes()).hexdigest(), thumb=thumb)
 
 
@@ -63,14 +73,14 @@ def number_in(name):
     return int(d[-1]) if d else -1
 
 
-def main(root, log_csv, out_csv):
+def main(root, log_csv, out_csv, crop=None):
     rows = []
     for p, split, typ in list_images(root):
-        r = analyse(p); r = r or {}
+        r = analyse(p, crop=crop) or {}
         rows.append(dict(path=p, name=p.name, stem=p.stem, split=split, type=typ, flags=[], **r))
     errors, warns = [], []
     bad = [r for r in rows if "bg" not in r]
-    for r in bad: errors.append(f"UNREADABLE {r['path']}")
+    for r in bad: errors.append(f"{'CROP outside image' if r.get('bad_crop') else 'UNREADABLE'} {r['path']} ({r.get('w')}x{r.get('h')})")
     rows = [r for r in rows if "bg" in r]
     ref = [r for r in rows if r["split"] == "train" and r["type"] == "good"]
     if len(ref) < 10: errors.append(f"only {len(ref)} train/good images (need ~100 for a meaningful reference)")
@@ -180,6 +190,22 @@ def report(rows, errors, warns, out_csv):
     return errors, warns, rows
 
 
+def preview(root, crop, n=6):
+    """Montage of sample photos with the crop rectangle drawn, to check by eye that the screw fits in the window."""
+    imgs = list_images(root); rng = np.random.default_rng(0)
+    pick = [imgs[i] for i in rng.permutation(len(imgs))[:n]]
+    tiles = []
+    for p, sp, t in pick:
+        im = cv2.imread(str(p))
+        if crop: x, y, w, h = crop; cv2.rectangle(im, (x, y), (x + w, y + h), (0, 0, 255), max(2, im.shape[1] // 200))
+        s = 400 / max(im.shape[:2]); im = cv2.resize(im, None, fx=s, fy=s)
+        canvas = np.full((400, 400, 3), 255, np.uint8); canvas[:im.shape[0], :im.shape[1]] = im; tiles.append(canvas)
+    if tiles:
+        while len(tiles) % 3: tiles.append(np.full((400, 400, 3), 255, np.uint8))
+        rows = [np.hstack(tiles[i:i + 3]) for i in range(0, len(tiles), 3)]
+        Path("results").mkdir(exist_ok=True); cv2.imwrite("results/crop_preview.png", np.vstack(rows)); print("wrote results/crop_preview.png")
+
+
 def selftest():
     """Synthetic photos: paper + dark 'screw', with planted faults the script must catch (and clean data it must not)."""
     rng = np.random.default_rng(0); tmp = Path(tempfile.mkdtemp(prefix="sanity_selftest_"))
@@ -218,6 +244,13 @@ def selftest():
     ok &= any("test/good vs test/rusted" in w and "'bg'" in w for w in warns)
     clean = [n for n, f in flagged.items() if n.startswith("train_good_s1_0") and f]
     ok &= not clean and not any("test/good vs test/bent" in w for w in warns)
+    # same planted faults must still be caught through a crop window (800x600 images, crop around the screw)
+    print("\n--- again with crop (100,50,600,500)")
+    _, _, rows2 = main(tmp, None, None, crop=(100, 50, 600, 500)); fl2 = {r["name"]: r["flags"] for r in rows2}
+    ok &= all(f in fl2.get(n, []) for n, f in must)
+    ok &= not [n for n, f in fl2.items() if n.startswith("train_good_s1_0") and f]
+    errs3, _, _ = main(tmp, None, None, crop=(500, 400, 600, 500))                              # crop outside the 800x600 image
+    ok &= any("CROP outside image" in e for e in errs3)
     print("\nSELFTEST", "PASSED" if ok else f"FAILED (false flags on clean images: {clean})")
     return 0 if ok else 1
 
@@ -226,7 +259,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="data/my_screws"); ap.add_argument("--log", default="data/my_screws/log.csv")
     ap.add_argument("--out", default="results/my_screws_sanity.csv"); ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--crop", type=int, nargs=4, metavar=("X", "Y", "W", "H"), help="fixed crop window in ORIGINAL pixels")
+    ap.add_argument("--save-crop", action="store_true", help="write --crop to <root>/crop.json (used by the loader too)")
+    ap.add_argument("--preview", action="store_true", help="save results/crop_preview.png with the crop drawn on sample photos")
     a = ap.parse_args()
     if a.selftest: sys.exit(selftest())
-    errors, _, _ = main(a.root, a.log, a.out)
+    cj = Path(a.root) / "crop.json"
+    crop = tuple(a.crop) if a.crop else (tuple(json.load(open(cj))["crop"]) if cj.exists() else None)
+    if a.save_crop and crop: json.dump({"crop": list(crop)}, open(cj, "w")); print("saved", cj)
+    if a.preview: preview(a.root, crop)
+    print("crop:", crop)
+    errors, _, _ = main(a.root, a.log, a.out, crop)
     sys.exit(1 if errors else 0)

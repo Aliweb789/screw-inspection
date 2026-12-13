@@ -52,3 +52,26 @@ def normalize_brightness(images, target=200.0):
     x = images.astype(np.float32)
     med = np.median(x.reshape(len(x), -1), axis=1).reshape(-1, 1, 1, 1)
     return np.clip(x * target / med, 0, 255).astype(np.uint8)
+
+
+def load_custom(root, split, size=256, crop=None):
+    """Load our own photos (<root>/train/good, <root>/test/<type>) with the SAME fixed crop used by sanity_check.py.
+    Returns images uint8 (N,S,S,3 RGB), labels (N,), types, masks (None: we have no pixel masks), paths.
+    crop = (x, y, w, h) in original pixels; default: <root>/crop.json if present."""
+    import cv2, json
+    root = Path(root)
+    if crop is None and (root / "crop.json").exists():
+        crop = tuple(json.load(open(root / "crop.json"))["crop"])
+    imgs, types, paths = [], [], []
+    for d in sorted((root / split).iterdir()):
+        if not d.is_dir(): continue
+        for p in sorted(d.glob("*.jpg")) + sorted(d.glob("*.jpeg")) + sorted(d.glob("*.png")):
+            im = cv2.imread(str(p))                    # applies EXIF orientation, like sanity_check
+            if crop is not None:
+                x, y, w, h = crop
+                assert x >= 0 and y >= 0 and x + w <= im.shape[1] and y + h <= im.shape[0], f"crop outside image: {p}"
+                im = im[y:y + h, x:x + w]
+            imgs.append(cv2.resize(cv2.cvtColor(im, cv2.COLOR_BGR2RGB), (size, size), interpolation=cv2.INTER_AREA))
+            types.append(d.name); paths.append(str(p))
+    labels = np.array([t != "good" for t in types], int)
+    return (np.stack(imgs) if imgs else np.zeros((0, size, size, 3), np.uint8)), labels, types, None, paths
