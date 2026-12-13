@@ -1,0 +1,13 @@
+{
+ "model": "padim",
+ "seconds_fit": 15.589983940124512,
+ "seconds_predict": 8.835670709609985,
+ "n_test": 160,
+ "ms_per_image_predict": 55.22294193506241,
+ "accelerator": "mps:0",
+ "map_shape": [
+  160,
+  256,
+  256
+ ]
+}

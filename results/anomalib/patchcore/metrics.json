@@ -1,0 +1,18 @@
+{
+ "image_auroc": 0.9622873539659768,
+ "pixel_auroc": 0.9887468901235873,
+ "pro": 0.9405341096787728,
+ "timing": {
+  "model": "patchcore",
+  "seconds_fit": 3423.6283588409424,
+  "seconds_predict": 39.762734174728394,
+  "n_test": 160,
+  "ms_per_image_predict": 248.51708859205246,
+  "accelerator": "mps:0",
+  "map_shape": [
+   160,
+   256,
+   256
+  ]
+ }
+}

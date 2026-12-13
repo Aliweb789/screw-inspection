@@ -1,0 +1,15 @@
+{
+ "n": 23,
+ "median_good": 0.9901025295257568,
+ "median_two": 1.6044247150421143,
+ "median_seam": 1.7876918315887451,
+ "auroc_two_vs_good": 1.0,
+ "auroc_seam_vs_good": 1.0,
+ "auroc_two_vs_seam": 0.005671077504725894,
+ "flag_rate_two": 1.0,
+ "flag_rate_seam": 1.0,
+ "flag_rate_good": 0.024390243902439025,
+ "peak_on_pasted_region_two": 1.0,
+ "peak_on_pasted_region_seam": 1.0,
+ "threshold": 1.191311240196228
+}

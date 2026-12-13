@@ -1,0 +1,25 @@
+Seed set to 0
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+GPU available: True (mps), used: True
+TPU available: False, using: 0 TPU cores
+💡 Tip: For seamless cloud logging and experiment tracking, try installing [litlogger](https://pypi.org/project/litlogger/) to enable LitLogger, which logs metrics and artifacts automatically to the Lightning Experiments platform.
+`Trainer(val_check_interval=1.0)` was configured so validation will run at the end of the training epoch..
+┏━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━┳━━━━━━━┓
+┃   ┃ Name           ┃ Type          ┃ Params ┃ Mode  ┃ FLOPs ┃
+┡━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━╇━━━━━━━┩
+│ 0 │ pre_processor  │ PreProcessor  │      0 │ train │     0 │
+│ 1 │ post_processor │ PostProcessor │      0 │ train │     0 │
+│ 2 │ evaluator      │ Evaluator     │      0 │ train │     0 │
+│ 3 │ model          │ PadimModel    │  2.8 M │ train │     0 │
+└───┴────────────────┴───────────────┴────────┴───────┴───────┘
+Trainable params: 2.8 M                                                         
+Non-trainable params: 0                                                         
+Total params: 2.8 M                                                             
+Total estimated model params size (MB): 11.131                                  
+Modules in train mode: 19                                                       
+Modules in eval mode: 69                                                        
+Total FLOPs: 0                                                                  
+`Trainer.fit` stopped: `max_epochs=1` reached.
+ckpt_path is not provided. Model weights will not be loaded.
+The following callbacks returned in `LightningModule.configure_callbacks` will override existing callbacks passed to Trainer: Evaluator, ImageVisualizer, PostProcessor, PreProcessor
+done padim fit 16s predict 9s (160, 256, 256) [0.49889582 0.67656702 0.56856322 0.9125973  0.50328231]
