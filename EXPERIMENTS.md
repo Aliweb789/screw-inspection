@@ -424,3 +424,52 @@ Conclusions
 2. Background swaps are NOT fixed at the decision level; at the localisation level they are mostly repaired except for textured backgrounds, where a simple intensity segmenter fails. A learned/saliency segmenter or a calibrated physical rig would be needed (untested).
 3. The clean AUROC drop is evidence about the dataset, not only about the method: part of the headline image AUROC (0.97) on MVTec screw reflects the lighting cue.
 Caveats: single seed per model; segmenter amended once before any model result (see above); one test-set pass, nothing tuned on test; 41 good images (FPR step .024); background swaps use my own compositing tool (halo); shift uses replicated borders; thresholds from 20 clean images.
+
+---
+## M11: PRE-REGISTERED threshold work (written before any M11 result)
+Problem (M6): threshold = max score of 20 held-out clean good images (1.191) catches 66% of defects at 2% false alarms; the test-oracle threshold (1.078) catches 94% at 10%. Twenty images make the max a single-image statistic, and the cost-based rule failed because my synthetic defects were far too easy (median score 1.87 vs real 1.26). Assumed costs (NOT your factory's): a missed defect costs 20x a false alarm; defect prevalence p = 1% / 5% / 20% (the MVTec test set is 74% defective and unrepresentative, so FPR and recall are measured separately and weighted by p).
+Calibration data available without touching test labels: the 320 train/good images. They cannot simply be scored by a model that was fitted on them (bank patches come from them, scores are biased low). So: 10-fold OUT-OF-FOLD scoring: fold k (32 images) is scored by a fast-config model (WRN50 layer 2, 256 px, 10% coreset, seed 0) fitted on the other 288 images. This gives 320 unbiased good scores (one fit per fold, ~2.5 min each, ~25 min total). Deployed model = the existing 300-image model of M6; the fold models see 288 images, so their scores may be slightly higher (conservative). Diagnostic H21 measures that.
+Rules compared (all use only train/good data unless stated; test is touched only to REPORT):
+ R0 current: max of the 20 original val images (1.191).
+ R1/R2/R3 OOF quantiles of the 320 scores: 95th, 99th percentile, and max.
+ R4 OOF mean + 3 sd. R5 peaks-over-threshold: generalised Pareto fitted to scores above the OOF 90th percentile, threshold at 0.5% exceedance.
+ R6 k real defects: threshold minimising empirical cost at p=5% on {OOF good scores + k randomly drawn REAL defect scores}, k = 5, 10, 20; evaluated on the REMAINING defects and the test good images; 200 random draws (these test defects are used for calibration in this rule only; they are excluded from that draw's evaluation).
+ R7 subtle synthetic defects: made from the 20 val good images (never in a bank): small (60-260 px, i.e. 0.1-0.4% of the image, the size of real defects), low-contrast (+-20 to +-45 grey levels), blurred-edge dents/scratches on the screw; threshold minimising cost at p=5% on {OOF good + synthetic}. Parameters fixed now; ONE generation, no tuning of the generator on any score.
+ Oracle: test-optimal threshold (not deployable; a bound).
+Hypotheses:
+ H17 The R0 threshold is unstable: bootstrap resamples of 20 OOF good scores give thresholds with sd > 0.08 (the interquartile range spans more than the gap between FPR 0% and 10% on test); R1/R2 (320 scores) have sd < 0.03.
+ H18 Better calibration alone cannot fix the misses: at the R1/R2 thresholds recall stays within 0.1 of 0.655 (distributions overlap); recall only rises with FPR (cost-optimal at p=5% lies near FPR ~10%).
+ H19 R6 with k = 10 real defects: mean expected cost at p=5% within 25% of the oracle's, but with large draw-to-draw spread (sd of cost > 20% of the mean at k=5).
+ H20 R7: the synthetic defects' median score lies within 0.25 of the real-defect median (1.26) and their AUROC vs OOF good within 0.03 of the real 0.971 (otherwise the generator failed again and R7 is reported as a failure).
+ H21 Fold models (288 images) vs the 300-image model on the same 20 val images: mean score difference < 0.03.
+
+### M11 RESULTS (results/m11_oof.npz, m11_rules.json, m11_threshold.png, m11_cv.log; src/threshold_cv.py, threshold_rules.py)
+Out-of-fold scores of the 320 train/good images (10 folds, each model fitted on 288): median 0.967, 95th percentile 1.093, 99th 1.190, max 1.313. For comparison: test good median 0.990 (max 1.207), test defective median 1.262. Test-good vs OOF-good: KS p=0.24, so no significant shift (P(test good > OOF good) = 0.54).
+Rules (thresholds from train/good only unless marked; FPR/recall measured on the 41 good / 119 defective test images; costs per part at p = 1% / 5% / 20% with the ASSUMED 20:1 miss:false-alarm cost):
+| rule | thr | test FPR | recall | cost p=1% | p=5% | p=20% |
+|---|---|---|---|---|---|---|
+| R0 max of the 20 val images (current) | 1.191 | .024 | .655 | .093 | .368 | 1.398 |
+| R1 OOF 95th percentile | 1.093 | .098 | .899 | .117 | **.194** | **.481** |
+| R2 OOF 99th percentile | 1.190 | .024 | .655 | .093 | .368 | 1.398 |
+| R3 OOF max of 320 | 1.313 | .000 | .328 | .134 | .672 | 2.689 |
+| R4 OOF mean + 3 sd | 1.184 | .024 | .672 | .090 | .351 | 1.330 |
+| R5 POT / GPD at 0.5% | 1.243 | .000 | .529 | .094 | .471 | 1.882 |
+| R7 subtle synthetic defects (p=5%) | 1.024 | .244 | .983 | .245 | .249 | .262 |
+| R6 k=5 real defects (200 draws) | 1.106 +/- .048 | .085 | .855 | .113 | .226 +/- .072 | .649 |
+| R6 k=10 | 1.097 +/- .034 | .086 | .882 | .108 | .200 +/- .051 | .542 |
+| R6 k=20 | 1.086 +/- .019 | .091 | .912 | .108 | .175 +/- .026 | .424 |
+| ORACLE (uses test labels; not deployable) | 1.077 | .098 | .941 | .108 | .152 | .313 |
+(accept-everything costs 1.00 at p=5%, reject-everything 0.95.)
+Descriptive sensitivity of the OOF-quantile rule (post-hoc, test labels used only to REPORT, not to choose anything): q=90: thr 1.058 FPR .171 recall .950 cost(1/5/20%) .179/.213/.338; q=95: .098/.899, .117/.194/.481; q=97.5: thr 1.128 FPR .024 recall .815, .061/.208/.759; q=99: .093/.368/1.398; q=99.5: .092/.462/1.849.
+Hypotheses
+- H21 SUPPORTED: on the same 20 val images the 288-image fold models and the 300-image deployed model differ by +0.002 on average (sd 0.016, correlation 0.98), so the OOF distribution transfers to the deployed model.
+- H17 SUPPORTED for the old rule, REFUTED for the new one: the max of 20 random good images has sd 0.080 and a 5-95% range of [1.046, 1.313]; across that range the test result swings from FPR 0.20 / recall 0.96 to FPR 0.00 / recall 0.33. But a 99th percentile or max over 320 images is NOT stable either (bootstrap sd 0.046 and 0.042; I predicted < 0.03): extreme-value statistics need far more than 320 images. Quantiles around 90-95% are much more stable, which is part of why R1 does well.
+- H18 PARTLY WRONG: the 99th percentile rule (R2) gives exactly the current recall (.655), as predicted; but the 95th percentile (R1) gives recall .899 at FPR .098 (not within 0.1 of .655). Calibration CAN change the picture a lot, because the old threshold sat at the 99th percentile of good scores (R0 = R2: a coincidence of this sample) which with a 20:1 miss cost is too strict unless defects are very rare.
+- H19 NEARLY: k=10 real defects gets cost .200 vs oracle .152 (31% above; my target was 25%); k=20: .175 (15% above); k=5 has an sd of 32% of its mean (.226 +/- .072) as predicted. But note R1, which uses NO defect labels, gets .194, as good as k=10. At p=5% with a 20:1 cost the optimum happens to sit near the 95th percentile of good scores, so a handful of real defects adds little over choosing that quantile; at other prevalences the best quantile differs (descriptive table: p=1% prefers q~97.5 (.061), p=20% prefers q~90 (.338)).
+- H20 REFUTED (second failure): the new subtle synthetic defects are too WEAK (median score 1.039 vs real 1.262; AUROC vs OOF good .730 vs real .971), the opposite of M6's too-strong ones (1.87). R7's threshold (1.024) gives FPR .244. A synthetic generator whose difficulty matches real defects is not something I could build without peeking at real-defect scores.
+Conclusions
+1. The old threshold was not "wrong", it was the 99th percentile of the good distribution measured on only 20 images: a single-image statistic (sd 0.08). The better practice is to estimate the good-score distribution with many OOF images and choose a QUANTILE from the cost ratio and expected defect rate; extreme quantiles (99%+, max) stay noisy even with 320 images.
+2. With the assumed costs, the 95th percentile (R1) cuts expected cost per part at p=5% from .368 to .194 and at p=20% from 1.40 to .48 (oracle .152 / .313) at the price of ~10% false alarms; at p=1% it is worse than R0 (.117 vs .093), where q~97.5 is best (post-hoc).
+3. Costs and prevalence are my assumptions. Without real values the quantile choice cannot be justified, only illustrated.
+4. Real defects help modestly (k=20 gets within 15% of the oracle) but not more than a sensible quantile at this cost ratio; synthetic defects failed again.
+Caveats: 41 good test images (one image = 0.024 of FPR, so R1's realised FPR .098 vs target .05 is 4 vs ~2 images, not significant); single dataset and seed; one cost ratio (20:1) examined; the sensitivity table was examined on test labels and must not be read as a tuned result; the demo still uses 1.191 (unchanged).

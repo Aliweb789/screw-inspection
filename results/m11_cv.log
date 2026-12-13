@@ -1,0 +1,11 @@
+fold 0: fit on 288, scored 32 images in 133s; fold median 0.960 max 1.191
+fold 1: fit on 288, scored 32 images in 131s; fold median 0.973 max 1.100
+fold 2: fit on 288, scored 32 images in 124s; fold median 0.990 max 1.313
+fold 3: fit on 288, scored 32 images in 124s; fold median 0.996 max 1.308
+fold 4: fit on 288, scored 32 images in 124s; fold median 0.968 max 1.100
+fold 5: fit on 288, scored 32 images in 124s; fold median 0.958 max 1.190
+fold 6: fit on 288, scored 32 images in 125s; fold median 0.978 max 1.128
+fold 7: fit on 288, scored 32 images in 123s; fold median 0.958 max 1.116
+fold 8: fit on 288, scored 32 images in 124s; fold median 0.951 max 1.189
+fold 9: fit on 288, scored 32 images in 123s; fold median 0.958 max 1.093
+done; OOF median 0.967, 95th 1.093, 99th 1.190, max 1.313
