@@ -149,3 +149,21 @@ Backbone: timm vit_small_patch16_224.dino (DINO ViT-S/16, self-supervised, Apach
 Runs: screw @448 (28x28 grid, comparable patch count to CNN @256), screw @256 (16x16 grid, coarse), metal_nut @448 (held-out check).
 Hypotheses: H4 DINO@448 on screw lands within the CNN range (image AUROC ~0.94-0.98); H5 DINO@256 is clearly worse than @448 because a 16-px patch grid on a 256 image is too coarse for 0.3%-area defects (same trend as CNN resolution ablation).
 Comparison caveat: ViT and CNN differ in input resolution requirement and patch stride (16 vs 8), so "backbone" here also changes the effective feature resolution.
+
+## M5c RESULTS: DINO ViT-S/16 and the layer-2 x 384px combination (official raw protocol)
+| dataset | run | image | pixel | PRO | bank MB | fit s | ms/img | val-max thr FPR / recall |
+|---|---|---|---|---|---|---|---|---|
+| screw | L2, 384 (combination) | **0.977** | **0.9955** | **0.975** | 142 | 563 | 250 | 0.024 / 0.739 |
+| screw | DINO ViT-S blocks 5+8, 448 | 0.935 | 0.988 | 0.931 | 72 | 99 | 76 | 0.049 / 0.513 |
+| screw | DINO ViT-S blocks 5+8, 256 | 0.859 | 0.931 | 0.748 | 24 | 21 | 17 | 0.024 / 0.328 |
+| metal_nut | DINO ViT-S blocks 5+8, 448 | 0.9995 | 0.9945 | 0.955 | 48 | 55 | 66 | 0.045 / 0.989 |
+Screw summary (image/pixel/PRO): baseline L2+3@256 .946/.991/.948 | L2@256 .971/.994/.961 | L2+3@384 .976/.995/.972 | L2@384 .977/.9955/.975 | ResNet18 .948/.993/.959 | DINO@448 .935/.988/.931. Figure: results/m5_ablations.png.
+
+Readout
+- Combination on screw: L2@384 (0.977) is NOT better than either single change on image AUROC (L2@256 0.971, L2+3@384 0.976; noise sd ~0.003), and gains only +0.003 PRO over L2+3@384 (0.972). The two improvements overlap: both give the model finer spatial detail for 0.3%-area defects (layer 2 = stride-8 features, 384 = more pixels per defect), so they target the same bottleneck instead of stacking. (Hypothesis; consistent with metal_nut where the PRO gains were only partly additive: +0.017, +0.016 -> +0.022.) Cost of the extra 384 px: 563 s fit, 250 ms/img vs 139 s / 58 ms for L2@256.
+- DINO: H4 (within 0.94-0.98 on screw) narrowly NOT supported, DINO@448 = 0.935, a bit below the WRN50 L2+3@256 baseline (0.946, ~3 sd) and well below the layer-2 settings (0.971-0.977). H5 supported: @256 (16x16 patch grid, each patch = 16px) collapses to 0.859 (PRO 0.748), the same resolution trend as the CNNs. On metal_nut DINO@448 is as good as the best CNN setting on detection (0.9995) and best on pixel AUROC (0.9945, vs 0.988-0.990) with PRO 0.955 (B 0.956, C 0.955, D 0.962). Self-supervised ViT features are competitive on a easy object, not on the harder screw; with stride 16 it has coarser features than a stride-8 CNN layer.
+- Backbone conclusion: for these defects, feature RESOLUTION matters more than backbone family or size: ResNet18 = WRN50, a stride-16 ViT is a bit worse and falls apart at low input resolution. The cheap high-resolution CNN (layer 2) is the best single-change setting.
+- Selection caveat stands: L2@384 (0.977) and L2@256 (0.971) are best on the screw TEST set, i.e. chosen on test. Optimistic by an unknown amount; metal_nut (not used for selection) supports the direction on PRO only.
+
+## M5 STATUS: complete for MVTec (screw + metal_nut). Not done: own-data ablations (own photos skipped by decision).
+Candidate operating configs for the remaining milestones: FAST = WRN50 layer 2, 256px, 10% coreset (0.971/0.994/0.961; 63 MB, 139 s fit, 58 ms/img); BEST = WRN50 layer 2, 384px (0.977/0.9955/0.975; 142 MB, 563 s fit, 250 ms/img).

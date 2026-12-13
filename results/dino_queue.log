@@ -1,0 +1,36 @@
+=== abl_dino_448 12:53:16
+ "image_auroc": 0.935,
+ "pixel_auroc": 0.9876,
+ "pro": 0.9311,
+ "seconds_fit": 98.8,
+ "ms_per_image_inference": 75.7,
+ "bank_mb": 72.3
+  manipulated_front  {'image_auroc': 0.865, 'pixel_auroc': 0.985, 'pro': 0.942}
+  scratch_head       {'image_auroc': 0.961, 'pixel_auroc': 0.996, 'pro': 0.987}
+  scratch_neck       {'image_auroc': 0.949, 'pixel_auroc': 0.997, 'pro': 0.985}
+  thread_side        {'image_auroc': 0.916, 'pixel_auroc': 0.974, 'pro': 0.885}
+  thread_top         {'image_auroc': 0.984, 'pixel_auroc': 0.998, 'pro': 0.985}
+=== abl_dino_256 12:55:38
+ "image_auroc": 0.8592,
+ "pixel_auroc": 0.9313,
+ "pro": 0.7483,
+ "seconds_fit": 20.6,
+ "ms_per_image_inference": 17.0,
+ "bank_mb": 23.6
+  manipulated_front  {'image_auroc': 0.819, 'pixel_auroc': 0.957, 'pro': 0.829}
+  scratch_head       {'image_auroc': 0.847, 'pixel_auroc': 0.903, 'pro': 0.746}
+  scratch_neck       {'image_auroc': 0.888, 'pixel_auroc': 0.968, 'pro': 0.872}
+  thread_side        {'image_auroc': 0.84, 'pixel_auroc': 0.851, 'pro': 0.641}
+  thread_top         {'image_auroc': 0.902, 'pixel_auroc': 0.984, 'pro': 0.942}
+=== mn_dino_448 12:56:12
+ "image_auroc": 0.9995,
+ "pixel_auroc": 0.9945,
+ "pro": 0.9547,
+ "seconds_fit": 54.7,
+ "ms_per_image_inference": 65.8,
+ "bank_mb": 48.2
+  bent               {'image_auroc': 1.0, 'pixel_auroc': 0.997, 'pro': 0.989}
+  color              {'image_auroc': 0.998, 'pixel_auroc': 0.995, 'pro': 0.977}
+  flip               {'image_auroc': 1.0, 'pixel_auroc': 0.995, 'pro': 0.983}
+  scratch            {'image_auroc': 1.0, 'pixel_auroc': 0.989, 'pro': 0.956}
+ALL_DONE

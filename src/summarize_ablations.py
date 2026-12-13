@@ -35,10 +35,10 @@ for j, (k, col, lab) in enumerate([("image_auroc", C["img"], "image"), ("pixel_a
     ax[0].bar(x + (j - 1) * 0.27, [get(n, k) for _, n in L], 0.27, color=col, label=lab)
 ax[0].set_xticks(x, [a for a, _ in L]); ax[0].set_ylim(0.5, 1); ax[0].set_title("Backbone layers"); ax[0].legend()
 # 2 backbone
-B = [("WRN50", base), ("ResNet18", "abl_backbone_resnet18")]
+B = [("WRN50", base), ("ResNet18", "abl_backbone_resnet18"), ("DINO ViT-S @448", "abl_dino_448")]
 for j, (k, col, lab) in enumerate([("image_auroc", C["img"], "image"), ("pixel_auroc", C["pix"], "pixel"), ("pro", C["pro"], "PRO")]):
-    ax[1].bar(np.arange(2) + (j - 1) * 0.27, [get(n, k) for _, n in B], 0.27, color=col, label=lab)
-ax[1].set_xticks([0, 1], [a for a, _ in B]); ax[1].set_ylim(0.5, 1); ax[1].set_title("Backbone")
+    ax[1].bar(np.arange(3) + (j - 1) * 0.27, [get(n, k) for _, n in B], 0.27, color=col, label=lab)
+ax[1].set_xticks([0, 1, 2], [a for a, _ in B]); ax[1].set_ylim(0.5, 1); ax[1].set_title("Backbone")
 # 3 coreset
 K = [("1%", "abl_coreset_0.01"), ("10%", base), ("100%", "abl_coreset_1.0")]
 a2 = ax[2]; a2.plot([a for a, _ in K], [get(n, "image_auroc") for _, n in K], "o-", color=C["img"], label="image AUROC")
@@ -58,7 +58,9 @@ Rz = [("128", "abl_res_128"), ("224 crop", "abl_res_256_crop224"), ("256", base)
 for j, (k, col, lab) in enumerate([("image_auroc", C["img"], "image"), ("pixel_auroc", C["pix"], "pixel"), ("pro", C["pro"], "PRO")]):
     ax[4].bar(np.arange(4) + (j - 1) * 0.27, [get(n, k) for _, n in Rz], 0.27, color=col, label=lab)
 ax[4].set_xticks(range(4), [a for a, _ in Rz]); ax[4].set_ylim(0.5, 1); ax[4].set_title("Resolution / crop")
-# 6 table-ish: fit time and memory
-ax[5].axis("off"); ax[5].text(0, 1, "\n".join(f"{n:28s} img {get(n,'image_auroc'):.3f} pro {get(n,'pro'):.3f} fit {get(n,'seconds_fit'):.0f}s"
-        for n in rows if not re.search(r"fewshot", n))[:1800], va="top", family="monospace", fontsize=7)
+# 6 combinations of the best single changes
+Cm = [("base\nL2+3 256", base), ("L2\n256", "abl_layers_2"), ("L2+3\n384", "abl_res_384"), ("L2\n384", "abl_L2_384")]
+for j, (k, col, lab) in enumerate([("image_auroc", C["img"], "image"), ("pixel_auroc", C["pix"], "pixel"), ("pro", C["pro"], "PRO")]):
+    ax[5].bar(np.arange(4) + (j - 1) * 0.27, [get(n, k) for _, n in Cm], 0.27, color=col, label=lab)
+ax[5].set_xticks(range(4), [a for a, _ in Cm]); ax[5].set_ylim(0.9, 1); ax[5].set_title("Combining the two best single changes")
 plt.tight_layout(); plt.savefig("results/m5_ablations.png", dpi=70); print("wrote results/ablations.csv, results/m5_ablations.png")
