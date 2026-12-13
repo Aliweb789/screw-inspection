@@ -100,3 +100,14 @@ Caveats (important)
 - Interactions untested (e.g. L2 at 384 px). Effects measured one at a time are not guaranteed additive.
 - Lighting confound (M2) still present in the test set; all conclusions are on that benchmark.
 - Own-data ablations skipped (decision: no own photos; second public dataset instead).
+
+---
+## M5b: PRE-REGISTERED held-out transfer check on MVTec `metal_nut` (written BEFORE any metal_nut run)
+Why: the screw ablations ranked settings by test AUROC (selection on the test set, so optimistic). metal_nut is a different object, never used to choose anything; settings are frozen below and NOT re-tuned.
+Dataset facts expected (from MVTec docs, verify on extraction): defect types bent, color, flip, scratch; random in-plane rotation; flip = nut upside down (closest thing to a logical anomaly: also useful for M8).
+Runs (run_transfer.sh), official raw protocol, 256px unless stated, coreset 10%, WRN50, seed 0, same split rules (20 held-out train/good for the threshold):
+- A: layers 2+3, 256 (M3 default). Also seeds 1,2 -> noise floor ON THIS DATASET.
+- B: layers 2, 256.   C: layers 2+3, 384.   D: layers 2, 384 (combination, exploratory).
+Hypotheses (decided in advance): H1 B >= A (layer-2-only transfers). H2 C > A (higher resolution transfers). H3 D >= max(B, C) (effects add). A difference counts only if larger than ~3x the noise sd measured on metal_nut.
+Report as measured, including if they fail to transfer. If H1/H2 fail, the screw conclusions are dataset-specific, and that is the finding.
+Also: run src/sanity_check.py on metal_nut first (lighting/file-order confounds, as found on screw) and report before interpreting results.
