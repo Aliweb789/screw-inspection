@@ -328,3 +328,50 @@ Findings
 2. NO throughput gain, honestly: per-image time does not fall with batch size (CPU gets slightly worse, ~150-210 ms at B=1 to ~190-245 ms at B=16-32). The work is already dominated by a large matrix multiplication per image (1024 x 512 by 512 x 30,720), so batching has nothing left to amortise on this CPU; chunking the bank search may add a little cost. Batching is useful for API convenience (one call for many images), not for speed here. Another machine (GPU with CUDA) may behave differently: untested.
 3. onnxruntime's CoreML provider is bad at larger batches: 848 ms/image at B=16 (about 9x slower than B=2) and B=32 did not finish in ~9 minutes (the run was killed when the session was interrupted; cause not investigated, likely a recompile/fallback for each new input shape). For Apple hardware use batch <= 7 with that provider, or the native CoreML model (batch 1).
 4. Run-to-run noise is large (CPU B=1: 151 ms in run 1, 212 ms in run 2, same code and machine; other apps were running). Treat latencies as +/-30%; the correctness results are exact in both runs.
+
+---
+## M9: PRE-REGISTERED robustness fix for blur and noise (written before any M9 result)
+Problem (M6): fast config (WRN50 layer 2, 256 px, 10% coreset), threshold 1.191 from 20 clean good images. Blur sigma 1 and noise sd 5 put the false-alarm rate at 100%; image AUROC falls to 0.65 (blur 1) and 0.93/0.67 (noise 5/10). Cause hypothesis: the bank holds only sharp/clean patches, so every patch of a blurred/noisy image is "unfamiliar" and the whole map shifts up.
+Fixes tried (exactly these 3, decided now; anything else later is labelled post-hoc):
+ (1) NORM: per-image score normalisation, score = max(map - median(map)). No refit. Rationale: a global shift is removed; defects cover 0.1-0.4% of the image so the median is not the defect. Risk: also removes real global change.
+ (2) AUG-MIX: refit with each of the 300 training images used ONCE with a random condition: 1/3 clean, 1/3 blur (sigma ~ U(0.3, 2.0)), 1/3 noise (sd ~ U(3, 15)); same 10% coreset ratio (bank size 30,720).
+ (3) AUG-3X: refit with each training image used 3 times (clean + one blurred + one noisy, same ranges) = 900 images; coreset size FIXED at 30,720 (ratio 3.33%) so the bank and inference cost stay unchanged.
+ plus NORM applied on top of AUG-MIX and AUG-3X (evaluated for all 3 models, giving 6 rows incl. the baseline raw and baseline NORM).
+Rules: augmentation uses TRAIN good images only (never test); noise seeds in training differ from the test noise seed; threshold for every row = max score of the same 20 held-out CLEAN good images under that row's own score definition (no perturbed validation images, so the threshold is not tuned to the test conditions). Test levels sigma 3 and noise sd 20/40 lie OUTSIDE the training range (generalisation check).
+Test conditions (14): clean; blur 0.5/1/2/3; noise 5/10/20/40; and a regression set brightness x1.2, lamp 0.3, camera shift 8px, rotation 15deg, background dark (which these fixes are not expected to help).
+Hypotheses:
+ H9 NORM alone brings blur-1 and noise-5/10 false-alarm rate below 20% and image AUROC above 0.85, but does not help sigma 3 / sd 40.
+ H10 AUG-3X restores image AUROC >= 0.90 and FPR <= 20% for blur sigma <= 2 and noise sd <= 10, at a clean cost <= 0.01 image AUROC and <= 0.02 PRO.
+ H11 AUG-MIX is between baseline and AUG-3X (same bank size must cover more conditions); extrapolation to sigma 3 / sd 40 is poor for all.
+ H12 No row improves rotation, background swap or brightness x1.2 (regression set unchanged within noise or worse).
+Cost: AUG-MIX fit ~2.5 min, AUG-3X ~7 min (coreset cost grows with the number of input patches), evaluation ~3 min per model.
+
+### M9 RESULTS (results/m9_robust.csv, m9_robust.png; fits: AUG-MIX 147 s, AUG-3X 343 s vs 135 s baseline; bank size and inference cost unchanged)
+Image AUROC / false-alarm rate on the 41 good test images at each row's own clean-validation threshold:
+| condition | baseline | baseline+NORM | AUG-MIX | AUG-3X | AUG-3X+NORM |
+|---|---|---|---|---|---|
+| clean | .971 / .02 | .968 / .02 | .935 / .00 | .959 / .05 | .958 / .05 |
+| blur 0.5 | .960 / .02 | .957 / .00 | .924 / .00 | .945 / .05 | .944 / .02 |
+| blur 1 | .648 / 1.00 | .647 / .73 | .883 / .07 | .920 / .10 | .920 / .07 |
+| blur 2 | .485 / 1.00 | .504 / 1.00 | .778 / .20 | .881 / .07 | .882 / .07 |
+| blur 3 (outside training range) | .422 / 1.00 | .429 / 1.00 | .593 / .88 | .687 / 1.00 | .703 / .88 |
+| noise 5 | .928 / 1.00 | .936 / .00 | .882 / .20 | .938 / .07 | .942 / .05 |
+| noise 10 | .669 / 1.00 | .657 / .07 | .866 / .15 | .944 / .05 | .949 / .02 |
+| noise 20 (outside) | .393 / 1.00 | .391 / .80 | .672 / .88 | .760 / .85 | .766 / .27 |
+| noise 40 (outside) | .377 / 1.00 | .603 / .80 | .461 / 1.00 | .452 / 1.00 | .629 / 1.00 |
+| brightness x1.2 | .992 / .00 | .952 / .00 | .975 / .05 | .986 / .07 | .949 / .05 |
+| lamp 0.3 | .999 / .10 | .999 / .05 | .998 / .10 | .999 / .24 | .999 / .07 |
+| camera shift 8 px | .795 / .37 | .785 / .32 | .793 / .24 | .783 / .51 | .781 / .41 |
+| rotate 15 deg | .598 / 1.00 | .612 / 1.00 | .662 / .98 | .639 / 1.00 | .653 / 1.00 |
+| background dark | .673 / 1.00 | .661 / .00 | .704 / 1.00 | .708 / 1.00 | .711 / .02 |
+Clean localisation: pixel AUROC .994 / .994 / .993 / .994; PRO .961 / .961 / .956 / .961 (AUG-3X PRO = baseline). Clean recall at the threshold: baseline .655, AUG-MIX .622, AUG-3X .748.
+Hypothesis check
+- H9 (NORM alone) PARTLY WRONG: NORM fixes the CALIBRATION for noise (sd 5: FPR 1.00 -> 0.00, AUROC .936; sd 10: FPR .07) but not the ranking at sd 10 (AUROC .657), and not blur (sigma 1: FPR still .73, AUROC .65). Cheap, no refit, no clean cost (-0.003), but a median shift does not repair features that are genuinely degraded.
+- H10 (AUG-3X) MOSTLY SUPPORTED: blur sigma 1: AUROC .920 FPR .10; sigma 2: .881 / .07 (just under my 0.90 target); noise 5/10: .938 / .944 with FPR .07 / .05. Clean cost: image AUROC -0.012 (slightly over my 0.01 allowance; seed noise is ~0.003 so it is real), PRO unchanged (.961), clean recall at threshold even higher (.748).
+- H11 SUPPORTED: AUG-MIX (one random condition per image) is clearly worse than AUG-3X on every degraded condition AND on clean (.935, a 0.036 cost, PRO .956): the 30,720-patch bank spreads its capacity over conditions instead of adding to it. All rows fail outside the training range (blur 3, noise 20/40: AUROC <= .77, FPR >= .85 without NORM).
+- H12 MOSTLY SUPPORTED: nothing fixes camera shift (.78-.80, FPR .24-.51) or rotation (.60-.68, FPR ~1.0; a small AUROC gain of 0.04-0.08 that I did not predict, still unusable). Brightness x1.2: NORM LOSES ranking (.992 -> .949/.906). Unexpected side effect: NORM turns the false-alarm rate under a dark-background swap from 1.00 to 0.00-0.02 while AUROC stays ~0.7, i.e. it removes the global shift but not the wrong anomaly maps (the map still points at the background, M6).
+Conclusions
+1. Best fix tested: AUG-3X (+NORM for calibration): blur sigma <= 2 and noise sd <= 10 go from "reject everything" (FPR 1.00) to FPR .02-.10 with AUROC .88-.95, at +208 s fit and no inference cost. It buys robustness only inside the augmented range; a model trained on sigma <= 2 blur does not extrapolate to sigma 3 and sd 20+.
+2. It costs ~0.012 clean image AUROC. The honest trade: a robust model for a rig where blur/noise vary a bit, the sharp model if conditions are controlled.
+3. Per-image NORM is a cheap calibration patch for global shifts (noise, dark background), harmful for brightness changes that carry the signal (M6 lighting confound), and should not be used alone.
+Caveats: one seed per model; augmentation drawn once; test noise realisation fixed (seed 0, as in M6); FPR resolution is 1/41 = 0.024; thresholds come from 20 clean good images so a threshold shift of one image moves FPR visibly (e.g. AUG-3X clean FPR .05 = 2 images); the test levels were fixed before the run. The training-range boundary was chosen by me (sigma <= 2, sd <= 15) in advance; nothing was tuned on test.

@@ -62,6 +62,8 @@ Fast config, only test images perturbed, threshold fixed from clean good images 
 
 ![threshold](results/m6_threshold.png)
 
+**Fix attempt for blur and noise (M9, `results/m9_robust.png`).** Refitting with each training image used three times (clean + blurred + noisy, same bank size) takes blur sigma 1-2 and noise sd 5-10 from "every good part rejected" to a 2-10 % false-alarm rate with image AUROC 0.88-0.95, at a clean cost of 0.012 image AUROC and no extra inference time. It does not extrapolate (blur sigma 3, noise sd 20-40 still fail), does nothing for camera shift or rotation, and per-image score normalisation alone only fixes the calibration, not the ranking.
+
 ## Demo and latency (Milestone 7)
 
 ```bash
@@ -91,7 +93,7 @@ The "two screws" logical-anomaly test is **inconclusive**: the pasted screws lea
 ## What I'd do next
 
 - Make the threshold trustworthy: more good validation images, a few real defects, subtler synthetic defects, and calibrate against the real cost ratio.
-- Fix the robustness gaps: blur/noise augmentation of the bank, cropping to the object, per-image score normalisation. Each is a hypothesis, none is tested.
+- Remaining robustness gaps: cropping to the object (background swaps), camera shift, rotation, and blur/noise beyond the augmented range. Blur/noise augmentation and per-image normalisation were tested (M9, below); the rest are untested hypotheses.
 - A real logical-anomaly test (MVTec LOCO) and a method that sees layout, not just patches.
 - Own photos with the capture protocol, a locked rig and shuffled capture order, then re-run the sanity script before any model.
 - Try a smaller coreset for speed, test the ONNX model on a CUDA or Linux machine, and add dynamic batching / quantisation.

@@ -1,0 +1,61 @@
+[base] clean            raw: img 0.971 FPR 0.02 | norm: img 0.968 FPR 0.02
+[base] blur 0.5         raw: img 0.960 FPR 0.02 | norm: img 0.957 FPR 0.00
+[base] blur 1           raw: img 0.648 FPR 1.00 | norm: img 0.647 FPR 0.73
+[base] blur 2           raw: img 0.485 FPR 1.00 | norm: img 0.504 FPR 1.00
+[base] blur 3           raw: img 0.422 FPR 1.00 | norm: img 0.429 FPR 1.00
+[base] noise 5          raw: img 0.928 FPR 1.00 | norm: img 0.936 FPR 0.00
+[base] noise 10         raw: img 0.669 FPR 1.00 | norm: img 0.657 FPR 0.07
+[base] noise 20         raw: img 0.393 FPR 1.00 | norm: img 0.391 FPR 0.80
+[base] noise 40         raw: img 0.377 FPR 1.00 | norm: img 0.603 FPR 0.80
+[base] brightness x1.2  raw: img 0.992 FPR 0.00 | norm: img 0.952 FPR 0.00
+[base] lamp 0.3         raw: img 0.999 FPR 0.10 | norm: img 0.999 FPR 0.05
+[base] shift 8px        raw: img 0.795 FPR 0.37 | norm: img 0.785 FPR 0.32
+[base] rotate 15deg     raw: img 0.598 FPR 1.00 | norm: img 0.612 FPR 1.00
+[base] background dark  raw: img 0.673 FPR 1.00 | norm: img 0.661 FPR 0.00
+patch features: 300 imgs -> 307,200 patches x 512d (0.63 GB)
+  coreset 5,000/30,720  (22s)
+  coreset 10,000/30,720  (45s)
+  coreset 15,000/30,720  (69s)
+  coreset 20,000/30,720  (93s)
+  coreset 25,000/30,720  (116s)
+  coreset 30,000/30,720  (138s)
+memory bank: 30,720 x 512d = 63 MB (features 4.6s, coreset 141.2s)
+[augmix] fit 147s, bank 30,720
+[augmix] clean            raw: img 0.935 FPR 0.00 | norm: img 0.932 FPR 0.00
+[augmix] blur 0.5         raw: img 0.924 FPR 0.00 | norm: img 0.920 FPR 0.00
+[augmix] blur 1           raw: img 0.883 FPR 0.07 | norm: img 0.884 FPR 0.05
+[augmix] blur 2           raw: img 0.778 FPR 0.20 | norm: img 0.791 FPR 0.20
+[augmix] blur 3           raw: img 0.593 FPR 0.88 | norm: img 0.606 FPR 0.76
+[augmix] noise 5          raw: img 0.882 FPR 0.20 | norm: img 0.891 FPR 0.07
+[augmix] noise 10         raw: img 0.866 FPR 0.15 | norm: img 0.880 FPR 0.02
+[augmix] noise 20         raw: img 0.672 FPR 0.88 | norm: img 0.681 FPR 0.29
+[augmix] noise 40         raw: img 0.461 FPR 1.00 | norm: img 0.633 FPR 0.98
+[augmix] brightness x1.2  raw: img 0.975 FPR 0.05 | norm: img 0.906 FPR 0.02
+[augmix] lamp 0.3         raw: img 0.998 FPR 0.10 | norm: img 0.998 FPR 0.05
+[augmix] shift 8px        raw: img 0.793 FPR 0.24 | norm: img 0.788 FPR 0.24
+[augmix] rotate 15deg     raw: img 0.662 FPR 0.98 | norm: img 0.681 FPR 0.98
+[augmix] background dark  raw: img 0.704 FPR 1.00 | norm: img 0.705 FPR 0.00
+patch features: 900 imgs -> 921,600 patches x 512d (1.89 GB)
+  coreset 5,000/30,720  (52s)
+  coreset 10,000/30,720  (103s)
+  coreset 15,000/30,720  (153s)
+  coreset 20,000/30,720  (204s)
+  coreset 25,000/30,720  (261s)
+  coreset 30,000/30,720  (319s)
+memory bank: 30,720 x 512d = 63 MB (features 13.7s, coreset 327.5s)
+[aug3x] fit 343s, bank 30,720
+[aug3x] clean            raw: img 0.959 FPR 0.05 | norm: img 0.958 FPR 0.05
+[aug3x] blur 0.5         raw: img 0.945 FPR 0.05 | norm: img 0.944 FPR 0.02
+[aug3x] blur 1           raw: img 0.920 FPR 0.10 | norm: img 0.920 FPR 0.07
+[aug3x] blur 2           raw: img 0.881 FPR 0.07 | norm: img 0.882 FPR 0.07
+[aug3x] blur 3           raw: img 0.687 FPR 1.00 | norm: img 0.703 FPR 0.88
+[aug3x] noise 5          raw: img 0.938 FPR 0.07 | norm: img 0.942 FPR 0.05
+[aug3x] noise 10         raw: img 0.944 FPR 0.05 | norm: img 0.949 FPR 0.02
+[aug3x] noise 20         raw: img 0.760 FPR 0.85 | norm: img 0.766 FPR 0.27
+[aug3x] noise 40         raw: img 0.452 FPR 1.00 | norm: img 0.629 FPR 1.00
+[aug3x] brightness x1.2  raw: img 0.986 FPR 0.07 | norm: img 0.949 FPR 0.05
+[aug3x] lamp 0.3         raw: img 0.999 FPR 0.24 | norm: img 0.999 FPR 0.07
+[aug3x] shift 8px        raw: img 0.783 FPR 0.51 | norm: img 0.781 FPR 0.41
+[aug3x] rotate 15deg     raw: img 0.639 FPR 1.00 | norm: img 0.653 FPR 1.00
+[aug3x] background dark  raw: img 0.708 FPR 1.00 | norm: img 0.711 FPR 0.02
+done
