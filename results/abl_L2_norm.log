@@ -1,0 +1,31 @@
+abl_L2_norm: fit 300 good | val 20 good | test 160 (119 defective)
+patch features: 300 imgs -> 307,200 patches x 512d (0.63 GB)
+  coreset 5,000/30,720  (28s)
+  coreset 10,000/30,720  (49s)
+  coreset 15,000/30,720  (70s)
+  coreset 20,000/30,720  (90s)
+  coreset 25,000/30,720  (112s)
+  coreset 30,000/30,720  (133s)
+memory bank: 30,720 x 512d = 63 MB (features 4.6s, coreset 136.2s)
+{
+ "image_auroc": 0.9652,
+ "pixel_auroc": 0.9942,
+ "pro": 0.9563,
+ "threshold_val_max": 1.1914,
+ "test_false_alarm_rate": 0.0244,
+ "test_defect_recall": 0.6471,
+ "seconds_fit": 142.1,
+ "ms_per_image_inference": 58.4,
+ "grid": [
+  32,
+  32
+ ],
+ "n_fit": 300,
+ "bank_patches": 30720,
+ "bank_mb": 62.9
+}
+  manipulated_front  {'image_auroc': 0.965, 'pixel_auroc': 0.996, 'pro': 0.985}
+  scratch_head       {'image_auroc': 0.983, 'pixel_auroc': 0.998, 'pro': 0.994}
+  scratch_neck       {'image_auroc': 0.994, 'pixel_auroc': 0.999, 'pro': 0.997}
+  thread_side        {'image_auroc': 0.889, 'pixel_auroc': 0.986, 'pro': 0.909}
+  thread_top         {'image_auroc': 0.992, 'pixel_auroc': 0.999, 'pro': 0.991}

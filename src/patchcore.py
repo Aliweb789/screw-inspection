@@ -38,6 +38,7 @@ class PatchCore:
                  sigma=4, backend="torch", seed=0, log=print):
         self.fx = make_extractor(backbone, layers, out_dim, pool)
         self.coreset, self.sigma, self.backend, self.seed, self.log = coreset, sigma, backend, seed, log
+        self.cfg = dict(backbone=backbone, layers=tuple(layers), out_dim=out_dim, coreset=coreset, pool=pool, sigma=sigma, backend=backend, seed=seed)
         self.bank = None
 
     def fit(self, images, proj_dim=128):
@@ -74,3 +75,13 @@ class PatchCore:
         maps = np.concatenate(maps)
         if self.sigma: maps = np.stack([gaussian_filter(m, self.sigma) for m in maps])
         return maps, maps.reshape(len(maps), -1).max(1)
+
+
+def save_model(pc, path):
+    """Persist the memory bank + config (the 'model' of PatchCore is just the bank; the backbone is pretrained and frozen)."""
+    import os; os.makedirs(os.path.dirname(path), exist_ok=True)
+    torch.save(dict(bank=pc.bank, grid=pc.grid, cfg=pc.cfg), path)
+
+
+def load_model(path, log=print):
+    d = torch.load(path); pc = PatchCore(log=log, **d["cfg"]); pc.bank, pc.grid = d["bank"], d["grid"]; return pc

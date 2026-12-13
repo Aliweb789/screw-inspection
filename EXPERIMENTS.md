@@ -167,3 +167,51 @@ Readout
 
 ## M5 STATUS: complete for MVTec (screw + metal_nut). Not done: own-data ablations (own photos skipped by decision).
 Candidate operating configs for the remaining milestones: FAST = WRN50 layer 2, 256px, 10% coreset (0.971/0.994/0.961; 63 MB, 139 s fit, 58 ms/img); BEST = WRN50 layer 2, 384px (0.977/0.9955/0.975; 142 MB, 563 s fit, 250 ms/img).
+
+---
+## M6: Robustness and failure analysis (fast config: WRN50 layer 2, 256 px, 10% coreset, seed 0; screw)
+Setup: model fitted once on 300 clean train/good images (saved to results/models/, git-ignored). ONLY the test images are perturbed (never training). Threshold = max score over the 20 held-out clean good images (1.191). Perturbation examples: results/m6_perturbation_examples.png. Full table: results/stress_test.csv; plots: results/m6_stress.png. Scripts: src/perturb.py, stress_test.py, stress_followup.py, failure_gallery.py, threshold_analysis.py.
+Clean: image 0.971, pixel 0.994, PRO 0.961; at threshold FPR 0.024, recall 0.655.
+
+### Stress results (image AUROC / PRO / false-alarm rate on good parts at the clean threshold)
+| perturbation | mild | moderate | strong |
+|---|---|---|---|
+| brightness gain | x0.8: .955/.949/0.02 | x1.2: .992/.769/0.00 | x1.4: .952/**0.000**/**1.00** |
+| lamp gradient | 0.1: .967/.951/0.02 | 0.2: .970/.901/0.05 | 0.4: 1.000/.350/1.00 |
+| blur sigma | 0.5: .960/.960/0.02 | 1: .648/.914/**1.00** | 3: .422/.837/1.00 |
+| noise sd | 5: .928/.937/**1.00** | 10: .669/.873/1.00 | 40: .377/.699/1.00 |
+| camera shift | 2px: .960/.964/0.02 | 4px: .936/.959/0.02 | 8px: .795/.926/0.37; 16px: .656/.697/1.00 |
+| rotation | 5deg: .949/.956/0.00 | 15deg: .598/.824/1.00 | 45deg: .479; 90deg: .709/.917/0.80 |
+| background swap | dark .673 / bright .432 / texture .500 / gradient .488, PRO ~0.000 in all |
+
+### Findings (what the numbers do and do not show)
+1. Fixed threshold is the most fragile part. Sigma-1 blur (barely visible) or sd-5 noise (barely visible) puts the false-alarm rate at 100%: every good part rejected. Image AUROC for those drops less than the FAR suggests in some cases, i.e. the RANKING partly survives while the CALIBRATION does not. Brightness x1.4 is the extreme: image AUROC 0.952 looks fine while PRO is 0.000 and every good part is flagged. Reporting AUROC alone would hide this.
+2. Anomaly = "differs from what the bank has seen". Any systematic change (sharpness, noise, lighting, background) makes whole-image patches unfamiliar; PatchCore has no notion of "irrelevant" change. Background swap kills it (pixel AUROC ~0.15-0.24, BELOW 0.5: the map lights up the new background, not the screw).
+3. Rotation is sensitive but partly an artifact: lossless np.rot90 (no interpolation) still drops image AUROC to 0.67-0.81 (pixel/PRO stay high, .98/.92), so orientation itself matters. The training set has random poses (M5 few-shot), but with 300 images the bank does not cover all orientations well. A half-pixel resample control (interpolation blur only) gives 0.899 / FPR 0.37, so part of the rotation damage in the interpolating test is the same interpolation-blur effect as finding 1.
+4. WARNING, confound interaction: for brightness x1.2 and lamp gradient 0.3-0.4, image AUROC RISES to 0.99-1.00 while PRO falls (0.77, 0.61, 0.35). Reason: defective screw photos have brighter backgrounds (202 vs 184 grey) in MVTec screw (M2 finding; background brightness alone = AUROC 1.000). Brightening everything amplifies the existing gap and the Spearman(score, background) among defective images rises from +0.24 to +0.69. The 0.97 baseline image AUROC may itself be partly lighting-assisted; the localization metrics (pixel, PRO) are the more trustworthy ones, and a lighting-normalised run (L2, --normalize) gives 0.965 / 0.994 / 0.956: image AUROC barely moves (-0.006, ~2 sd), so most of the detection is NOT the lighting shortcut, but it cannot be fully excluded.
+5. Camera shift tolerance is about 4 px at 256 px scale (1.6% of image) for the fixed threshold; at 8 px FPR is already 0.37.
+
+### Failure gallery (clean test set, results/m6_failure_gallery.png)
+At the val-max threshold 41/119 defects are missed (recall 0.655), 1/41 good flagged. Missed by type: thread_side 15/23, manipulated_front 13/24, scratch_head 8/24, thread_top 3/23, scratch_neck 2/25. Missed defects are tiny (0.11-0.40% of the image, ~70-260 pixels at 256 px).
+- Of the 41 misses, in 34 (83%) the hottest point of the map IS on the defect: PatchCore localises them, but their score sits below the threshold. Only 7 are "distracted by a hotter normal region". So the dominant failure is threshold calibration, not detection.
+- False alarms: the hottest spot is on the screw (thread or neck) for all top-7 good images; i.e. normal rare screw poses (thread against the edge, unusual orientation) look like defects. Same colour scale: false-alarm heat is comparable to missed-defect heat.
+- thread_side (the weakest) is a thin, low-contrast flaw on a repeating thread: "different from nearby threads" needs context PatchCore's local patch does not have.
+
+### Cost-based threshold (src/threshold_analysis.py, results/m6_threshold.png)
+Assumed (NOT from your factory): missed defect costs 20x a false alarm; prevalence p = 1% / 5% / 20% (MVTec test is 74% defective, unrepresentative, so FPR and FNR are measured separately then weighted by an assumed p).
+| rule (uses only good val images or synthetic defects) | thr | FPR | recall | cost p=1% | p=5% | p=20% |
+|---|---|---|---|---|---|---|
+| val max (current) | 1.191 | 0.024 | 0.655 | 0.093 | 0.368 | 1.398 |
+| val 2nd largest | 1.123 | 0.024 | 0.824 | 0.059 | 0.200 | 0.725 |
+| val mean + 3 sd | 1.198 | 0.024 | 0.639 | 0.096 | 0.385 | 1.465 |
+| synthetic-optimal (p=5%) | 1.193 | 0.024 | 0.647 | 0.095 | 0.376 | 1.431 |
+| ORACLE on test (not deployable) | 1.078 | 0.098 | 0.941 | 0.108 | 0.152 | 0.313 |
+- The test-oracle threshold (1.078) catches 94% of defects with 10% false alarms, vs 66% / 2% with the val max: with a 20x miss cost the "safe" threshold is far too lenient. The val-2nd-largest rule looks better only because it sits on a noisy step (20 images => the max is one image, a fragile statistic). Do not read it as a better rule.
+- Synthetic defects (CutPaste-style patch / thin line made from good val images, none from real defects) are scored far above real ones (median 1.87 vs real 1.26): AUROC 0.993 vs real 0.971. They are too easy, so a threshold optimised on them copies the val-max one (1.193). Honest result: this attempt at a label-free cost-aware threshold failed because the synthetic defects are unrealistically strong; it would need smaller, subtler synthetics.
+- At p=5% the current rule gives precision 0.58: ~42% of rejected parts would be good.
+- Practical consequence: with 20 good validation images the threshold is a guess. Using a few real labelled defects (even 10) or more good validation images, plus a cost, is needed in production. Not done here (would use test labels).
+
+### Hypotheses for M6 follow-ups (untested)
+- Blur/noise fragility: train with augmentation (blur, noise) or add the same augmentations to the bank; or per-image normalisation of the score.
+- Background sensitivity: crop to the object / mask the background before scoring (M4a crop-to-screw idea).
+- Score calibration: per-image score normalisation by the median of the map.

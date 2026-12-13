@@ -10,3 +10,4 @@ results/runs/*/test_maps.npy
 results/runs/*/recon_example.npy
 data/mvtec_metal_nut/*
 !data/mvtec_metal_nut/.gitkeep
+results/models/

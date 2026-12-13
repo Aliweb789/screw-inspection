@@ -1,0 +1,39 @@
+patch features: 300 imgs -> 307,200 patches x 512d (0.63 GB)
+  coreset 5,000/30,720  (21s)
+  coreset 10,000/30,720  (42s)
+  coreset 15,000/30,720  (62s)
+  coreset 20,000/30,720  (83s)
+  coreset 25,000/30,720  (105s)
+  coreset 30,000/30,720  (126s)
+memory bank: 30,720 x 512d = 63 MB (features 4.7s, coreset 129.2s)
+fit 135s
+clean                    img 0.971 pix 0.994 PRO 0.961 | thr 1.191: FPR 0.02 recall 0.66
+brightness x0.6          img 0.939 pix 0.990 PRO 0.926 | thr 1.191: FPR 0.10 recall 0.79
+brightness x0.8          img 0.955 pix 0.993 PRO 0.949 | thr 1.191: FPR 0.02 recall 0.66
+brightness x1.2          img 0.992 pix 0.952 PRO 0.769 | thr 1.191: FPR 0.00 recall 0.90
+brightness x1.4          img 0.952 pix 0.261 PRO 0.000 | thr 1.191: FPR 1.00 recall 1.00
+lamp gradient 0.1        img 0.967 pix 0.993 PRO 0.951 | thr 1.191: FPR 0.02 recall 0.66
+lamp gradient 0.2        img 0.970 pix 0.986 PRO 0.901 | thr 1.191: FPR 0.05 recall 0.71
+lamp gradient 0.3        img 0.999 pix 0.901 PRO 0.611 | thr 1.191: FPR 0.10 recall 1.00
+lamp gradient 0.4        img 1.000 pix 0.814 PRO 0.350 | thr 1.191: FPR 1.00 recall 1.00
+blur sigma 0.5           img 0.960 pix 0.994 PRO 0.960 | thr 1.191: FPR 0.02 recall 0.67
+blur sigma 1             img 0.648 pix 0.980 PRO 0.914 | thr 1.191: FPR 1.00 recall 1.00
+blur sigma 2             img 0.485 pix 0.964 PRO 0.863 | thr 1.191: FPR 1.00 recall 1.00
+blur sigma 3             img 0.422 pix 0.955 PRO 0.837 | thr 1.191: FPR 1.00 recall 1.00
+noise sd 5               img 0.928 pix 0.989 PRO 0.937 | thr 1.191: FPR 1.00 recall 1.00
+noise sd 10              img 0.669 pix 0.971 PRO 0.873 | thr 1.191: FPR 1.00 recall 1.00
+noise sd 20              img 0.393 pix 0.947 PRO 0.808 | thr 1.191: FPR 1.00 recall 1.00
+noise sd 40              img 0.377 pix 0.904 PRO 0.699 | thr 1.191: FPR 1.00 recall 1.00
+camera shift 2px         img 0.960 pix 0.994 PRO 0.964 | thr 1.191: FPR 0.02 recall 0.64
+camera shift 4px         img 0.936 pix 0.993 PRO 0.959 | thr 1.191: FPR 0.02 recall 0.71
+camera shift 8px         img 0.795 pix 0.990 PRO 0.926 | thr 1.191: FPR 0.37 recall 0.77
+camera shift 16px        img 0.656 pix 0.936 PRO 0.697 | thr 1.191: FPR 1.00 recall 1.00
+rotate 5deg              img 0.949 pix 0.993 PRO 0.956 | thr 1.191: FPR 0.00 recall 0.71
+rotate 15deg             img 0.598 pix 0.964 PRO 0.824 | thr 1.191: FPR 1.00 recall 1.00
+rotate 45deg             img 0.479 pix 0.883 PRO 0.536 | thr 1.191: FPR 1.00 recall 1.00
+rotate 90deg             img 0.709 pix 0.984 PRO 0.917 | thr 1.191: FPR 0.80 recall 0.97
+background dark          img 0.673 pix 0.181 PRO 0.000 | thr 1.191: FPR 1.00 recall 1.00
+background bright        img 0.432 pix 0.200 PRO 0.000 | thr 1.191: FPR 1.00 recall 1.00
+background texture       img 0.500 pix 0.152 PRO 0.001 | thr 1.191: FPR 1.00 recall 1.00
+background gradient      img 0.488 pix 0.235 PRO 0.000 | thr 1.191: FPR 1.00 recall 1.00
+done
