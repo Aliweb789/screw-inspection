@@ -215,3 +215,20 @@ Assumed (NOT from your factory): missed defect costs 20x a false alarm; prevalen
 - Blur/noise fragility: train with augmentation (blur, noise) or add the same augmentations to the bank; or per-image normalisation of the score.
 - Background sensitivity: crop to the object / mask the background before scoring (M4a crop-to-screw idea).
 - Score calibration: per-image score normalisation by the median of the map.
+
+---
+## M7: Demo and latency (fast config: WRN50 layer 2, 256 px; Apple Silicon, batch 1)
+Code: src/infer.py (deployment-style Detector: bank kept on device, per-stage timers), src/latency.py -> results/m7_latency.json, src/demo.py (Gradio 6.33, local only 127.0.0.1:7860; `python src/demo.py`).
+Demo: upload/pick an image -> anomaly overlay on a FIXED colour scale (same colour = same distance across images), score vs threshold slider, verdict with a "borderline" warning within 10% of the threshold, per-stage latency table, and a "simulate" dropdown that applies the M6 perturbations (blur, noise, brightness, lamp, shift, rotation, background) so the failure modes are visible live.
+Checked: deployment path reproduces the research path (max score diff 0 on MPS, 1.2e-6 on CPU, 8 images). Demo end-to-end (1024 px file -> 512 -> 256) differs by ~0.003 in score from the research path (0.891 vs 0.888) because of the two-step resize; immaterial but noted.
+
+| device | preprocess* | backbone (to layer 2) | NN search | postprocess | total median (p95) |
+|---|---|---|---|---|---|
+| MPS | 0.1 ms | 30.8 | 44.2 | 5.3 | **80.8 ms (83.6)** |
+| CPU (8 threads) | 0.0 | 40.9 | 60.3 | 1.4 | **103.1 ms (105.2)** |
+*measured on already-256 px images; the demo's 1024->256 resize adds ~1-3 ms. First call after launch is slow (~300 ms, MPS warm-up).
+- Bottleneck: nearest-neighbour search (55%) not the CNN. 30,720 bank vectors x 1,024 query patches x 512-d. Levers (untested here): smaller coreset (M5: 1% bank -> 13 MB, 36 ms/img batched, image AUROC 0.949, PRO 0.925 for the L2+3 config), fp16 distances, approximate search. Backbone: only layers up to layer2 are used, so the WRN50 weights beyond layer2 are dead weight (276 MB file) and could be trimmed.
+- Batch-1 here (81 ms) is slower per image than batched research numbers (58 ms/img) because nothing is amortised.
+- Fits ~12 FPS on MPS. Fine for a 1-part-per-second station, not for a fast line; also a laptop GPU, not an industrial edge device.
+- Not done: ONNX/CoreML export (onnx, onnxruntime, coremltools are not installed; would need a download).
+- Demo spot check: of the 5 defect examples offered, 4 are flagged and thread_side (score 1.004) is MISSED at the default threshold, consistent with M6 (recall 0.655, thread_side weakest). The demo shows this; it is not hidden.
