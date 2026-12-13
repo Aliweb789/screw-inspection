@@ -66,3 +66,37 @@ Observations
 - Self-test (`--selftest`): synthetic photos with planted faults. Caught: blur, overexposure, misframing, identical-bytes leak, same-filename leak, quality-90 re-saved near-duplicate, planted darker defect class (bg AUROC 1.00). No false flags on clean images.
 - Findings while building it: (1) the first near-duplicate test (16x16 average hash) flagged nearly every pair, because fixed-rig photos all look alike; replaced by comparison against the typical distance between genuinely different train shots. (2) Screw area/position can be the defect itself (bent), so those cues are INFO, while background brightness and sharpness can never be a real defect signal and are WARN. (3) Limit: heavily re-compressed copies (q~50) or a second shot of the same placement are not distinguishable from a new shot on a fixed rig by pixels alone.
 - Run on MVTec `screw` (same layout): independently reproduces the M2 lighting finding (bg AUROC 1.00 train/good vs test/good and test/good vs every defect type) and adds a new one: file number alone separates train/good from test/good with AUROC 0.94. MVTec's numeric filenames repeat across folders, so the filename-overlap check is noise there (not a leak). 133 images flagged MISFRAMED because MVTec's pose is random, which is expected and irrelevant to a fixed rig.
+
+---
+## M5: ablations on MVTec `screw` (official raw protocol; one variable vs baseline WRN50 L2+3, 256px, coreset 10%, seed 0)
+Driver: run_ablations.sh; summary: src/summarize_ablations.py -> results/ablations.csv, results/m5_ablations.png. All runs: fit 300 good, test 160, seed 0 unless noted.
+**Noise floor** (3 seeds: seed changes val split, fit set and coreset init): image AUROC 0.9454 +- 0.0032 sd (0.942-0.948), pixel 0.9911 +- 0.0004, PRO 0.9465 +- 0.0056. Differences below ~0.01 image AUROC / ~0.015 PRO are not distinguishable from noise.
+
+| variable | setting | image | pixel | PRO | bank MB | fit s | ms/img |
+|---|---|---|---|---|---|---|---|
+| baseline | WRN50 L2+3, 256, 10% | 0.946 | 0.991 | 0.948 | 126 | 145 | 99 |
+| layers | L2 only | **0.971** | 0.994 | 0.961 | 63 | 139 | 58 |
+| layers | L3 only | 0.892 | 0.968 | 0.835 | 32 | 25 | 28 |
+| layers | L3+4 | 0.702 | 0.878 | 0.617 | 32 | 26 | 39 |
+| backbone | ResNet18 (L2+3, 384-d) | 0.948 | 0.993 | 0.959 | 47 | 134 | 42 |
+| coreset | 1% | 0.949 | 0.985 | 0.925 | 13 | 23 | 36 |
+| coreset | 100% (no subsampling) | 0.955 | 0.991 | 0.942 | 1258 | 10* | 832 |
+| resolution | 128 | 0.804 | 0.924 | 0.690 | 32 | 19 | 14 |
+| resolution | 256 -> centre crop 224 | 0.958 | 0.989 | 0.936 | 96 | 94 | 66 |
+| resolution | 384 | **0.976** | **0.995** | **0.972** | 283 | 581 | 432 |
+(*100%: no coreset step.)
+
+Few-shot (full bank, so only the number of images changes; image AUROC, mean over 3 random subsets for n<=25, 1 subset for 50/100): n=1 0.49 | 5 0.51 | 10 0.57 | 25 0.71 | 50 0.78 | 100 0.87 | 300 (10% coreset) 0.946. Still rising at 300.
+
+Conclusions (what the data says)
+1. Layers: layer 2 alone beats layers 2+3 by 0.025 image AUROC (~8 sd), L3-only is worse (0.892) and L3+4 collapses (0.70). Fine, low-level features matter for 0.3%-area defects; deeper/coarser layers lose them. Hypothesis (UNTESTED): adding layer 3 adds pose/rotation-sensitive variation to normal patches (MVTec screw has random pose), raising normal-patch distances.
+2. Backbone: ResNet18 matches WRN50 within noise (0.948 vs 0.946; PRO 0.959 vs 0.948) at 2.7x smaller bank and 2.3x faster inference. The big backbone is not needed here. ViT/DINO NOT yet run.
+3. Coreset: image AUROC is flat within noise from 1% to 100% (0.949/0.946/0.955), but 1% hurts localisation (pixel .985, PRO .925 vs .991/.948). 1% = 100x less memory and ~3x faster inference than 100% (13 MB/36 ms vs 1.26 GB/832 ms). Detection survives aggressive subsampling; precise localisation needs a denser bank.
+4. Resolution: 128 px destroys small defects (0.80). 384 px is best (0.976/0.995/0.972) but costs 4x fit time (581 s), 2.2x memory, 4.4x inference (432 ms). Centre-crop 224 gives +0.012 image AUROC (marginal vs noise) but lower pixel/PRO (border defects cut).
+5. Few-shot: near chance (0.49-0.57) for <=10 images and still climbing at 300. On MVTec screw this reflects RANDOM POSE: every rotation/position of normal screws must be covered by the bank. NOT transferable to a fixed rig, where we expect far fewer images to suffice. Must be re-measured on own/other fixed-pose data.
+
+Caveats (important)
+- SELECTION ON TEST: these comparisons rank configurations by TEST-set AUROC, i.e. hyper-parameter selection on the test set. The best numbers (L2: 0.971, 384: 0.976) are optimistic. MVTec has no defective validation images. Plan: use the second dataset as a held-out check: pick settings from screw ablations, evaluate on the second dataset WITHOUT re-tuning.
+- Interactions untested (e.g. L2 at 384 px). Effects measured one at a time are not guaranteed additive.
+- Lighting confound (M2) still present in the test set; all conclusions are on that benchmark.
+- Own-data ablations skipped (decision: no own photos; second public dataset instead).

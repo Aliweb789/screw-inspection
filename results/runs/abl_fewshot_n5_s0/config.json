@@ -1,0 +1,23 @@
+{
+ "root": "data/mvtec_screw/screw",
+ "size": 256,
+ "seed": 0,
+ "n_val": 20,
+ "n_train": 5,
+ "backbone": "wide_resnet50_2",
+ "layers": [
+  2,
+  3
+ ],
+ "out_dim": 1024,
+ "pool": 3,
+ "coreset": 1.0,
+ "sigma": 4,
+ "backend": "torch",
+ "normalize": false,
+ "subset_seed": 0,
+ "center_crop": null,
+ "no_maps": true,
+ "name": "abl_fewshot_n5_s0",
+ "git": "5d33f98"
+}

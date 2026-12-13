@@ -1,0 +1,251 @@
+=== abl_seed1 11:11:45
+ "image_auroc": 0.9484,
+ "pixel_auroc": 0.9907,
+ "pro": 0.9405,
+ "seconds_fit": 143.3,
+  manipulated_front  {'image_auroc': 0.918, 'pixel_auroc': 0.994, 'pro': 0.974}
+  scratch_head       {'image_auroc': 0.937, 'pixel_auroc': 0.994, 'pro': 0.977}
+  scratch_neck       {'image_auroc': 0.985, 'pixel_auroc': 0.999, 'pro': 0.994}
+  thread_side        {'image_auroc': 0.91, 'pixel_auroc': 0.98, 'pro': 0.893}
+  thread_top         {'image_auroc': 0.99, 'pixel_auroc': 0.998, 'pro': 0.989}
+=== abl_seed2 11:14:37
+ "image_auroc": 0.942,
+ "pixel_auroc": 0.9914,
+ "pro": 0.9515,
+ "seconds_fit": 142.1,
+  manipulated_front  {'image_auroc': 0.894, 'pixel_auroc': 0.994, 'pro': 0.974}
+  scratch_head       {'image_auroc': 0.934, 'pixel_auroc': 0.994, 'pro': 0.978}
+  scratch_neck       {'image_auroc': 0.989, 'pixel_auroc': 0.999, 'pro': 0.995}
+  thread_side        {'image_auroc': 0.902, 'pixel_auroc': 0.983, 'pro': 0.924}
+  thread_top         {'image_auroc': 0.988, 'pixel_auroc': 0.998, 'pro': 0.988}
+=== abl_layers_2 11:17:27
+ "image_auroc": 0.9713,
+ "pixel_auroc": 0.9944,
+ "pro": 0.9607,
+ "seconds_fit": 138.9,
+  manipulated_front  {'image_auroc': 0.976, 'pixel_auroc': 0.997, 'pro': 0.988}
+  scratch_head       {'image_auroc': 0.989, 'pixel_auroc': 0.998, 'pro': 0.994}
+  scratch_neck       {'image_auroc': 0.998, 'pixel_auroc': 0.999, 'pro': 0.997}
+  thread_side        {'image_auroc': 0.895, 'pixel_auroc': 0.987, 'pro': 0.924}
+  thread_top         {'image_auroc': 0.996, 'pixel_auroc': 0.999, 'pro': 0.99}
+=== abl_layers_3 11:20:07
+ "image_auroc": 0.892,
+ "pixel_auroc": 0.9675,
+ "pro": 0.8355,
+ "seconds_fit": 24.6,
+  manipulated_front  {'image_auroc': 0.842, 'pixel_auroc': 0.974, 'pro': 0.892}
+  scratch_head       {'image_auroc': 0.858, 'pixel_auroc': 0.974, 'pro': 0.902}
+  scratch_neck       {'image_auroc': 0.944, 'pixel_auroc': 0.992, 'pro': 0.956}
+  thread_side        {'image_auroc': 0.858, 'pixel_auroc': 0.919, 'pro': 0.709}
+  thread_top         {'image_auroc': 0.957, 'pixel_auroc': 0.992, 'pro': 0.967}
+=== abl_layers_34 11:20:49
+ "image_auroc": 0.7018,
+ "pixel_auroc": 0.878,
+ "pro": 0.6173,
+ "seconds_fit": 26.4,
+  manipulated_front  {'image_auroc': 0.673, 'pixel_auroc': 0.842, 'pro': 0.558}
+  scratch_head       {'image_auroc': 0.673, 'pixel_auroc': 0.873, 'pro': 0.63}
+  scratch_neck       {'image_auroc': 0.716, 'pixel_auroc': 0.951, 'pro': 0.814}
+  thread_side        {'image_auroc': 0.628, 'pixel_auroc': 0.829, 'pro': 0.594}
+  thread_top         {'image_auroc': 0.821, 'pixel_auroc': 0.928, 'pro': 0.776}
+=== abl_backbone_resnet18 11:21:33
+ "image_auroc": 0.9479,
+ "pixel_auroc": 0.9929,
+ "pro": 0.9592,
+ "seconds_fit": 134.4,
+  manipulated_front  {'image_auroc': 0.91, 'pixel_auroc': 0.993, 'pro': 0.971}
+  scratch_head       {'image_auroc': 0.971, 'pixel_auroc': 0.998, 'pro': 0.992}
+  scratch_neck       {'image_auroc': 0.982, 'pixel_auroc': 0.998, 'pro': 0.993}
+  thread_side        {'image_auroc': 0.899, 'pixel_auroc': 0.989, 'pro': 0.943}
+  thread_top         {'image_auroc': 0.976, 'pixel_auroc': 0.997, 'pro': 0.985}
+=== abl_coreset_0.01 11:24:06
+ "image_auroc": 0.949,
+ "pixel_auroc": 0.9855,
+ "pro": 0.9252,
+ "seconds_fit": 22.9,
+  manipulated_front  {'image_auroc': 0.92, 'pixel_auroc': 0.983, 'pro': 0.936}
+  scratch_head       {'image_auroc': 0.968, 'pixel_auroc': 0.986, 'pro': 0.969}
+  scratch_neck       {'image_auroc': 0.989, 'pixel_auroc': 0.999, 'pro': 0.993}
+  thread_side        {'image_auroc': 0.864, 'pixel_auroc': 0.97, 'pro': 0.879}
+  thread_top         {'image_auroc': 1.0, 'pixel_auroc': 0.997, 'pro': 0.975}
+=== abl_coreset_1.0 11:24:46
+ "image_auroc": 0.9549,
+ "pixel_auroc": 0.9908,
+ "pro": 0.9418,
+ "seconds_fit": 10.0,
+  manipulated_front  {'image_auroc': 0.926, 'pixel_auroc': 0.993, 'pro': 0.968}
+  scratch_head       {'image_auroc': 0.949, 'pixel_auroc': 0.994, 'pro': 0.98}
+  scratch_neck       {'image_auroc': 0.984, 'pixel_auroc': 0.999, 'pro': 0.994}
+  thread_side        {'image_auroc': 0.919, 'pixel_auroc': 0.981, 'pro': 0.898}
+  thread_top         {'image_auroc': 0.995, 'pixel_auroc': 0.998, 'pro': 0.987}
+=== abl_fewshot_n1_s0 11:27:37
+ "image_auroc": 0.5124,
+ "pixel_auroc": 0.9099,
+ "pro": 0.6757,
+ "seconds_fit": 2.0,
+  manipulated_front  {'image_auroc': 0.587, 'pixel_auroc': 0.843, 'pro': 0.432}
+  scratch_head       {'image_auroc': 0.489, 'pixel_auroc': 0.917, 'pro': 0.718}
+  scratch_neck       {'image_auroc': 0.474, 'pixel_auroc': 0.934, 'pro': 0.758}
+  thread_side        {'image_auroc': 0.561, 'pixel_auroc': 0.93, 'pro': 0.709}
+  thread_top         {'image_auroc': 0.452, 'pixel_auroc': 0.927, 'pro': 0.752}
+=== abl_fewshot_n1_s1 11:27:55
+ "image_auroc": 0.4862,
+ "pixel_auroc": 0.905,
+ "pro": 0.6828,
+ "seconds_fit": 1.3,
+  manipulated_front  {'image_auroc': 0.532, 'pixel_auroc': 0.817, 'pro': 0.447}
+  scratch_head       {'image_auroc': 0.464, 'pixel_auroc': 0.913, 'pro': 0.69}
+  scratch_neck       {'image_auroc': 0.459, 'pixel_auroc': 0.941, 'pro': 0.801}
+  thread_side        {'image_auroc': 0.421, 'pixel_auroc': 0.884, 'pro': 0.677}
+  thread_top         {'image_auroc': 0.557, 'pixel_auroc': 0.94, 'pro': 0.799}
+=== abl_fewshot_n1_s2 11:28:11
+ "image_auroc": 0.4792,
+ "pixel_auroc": 0.9064,
+ "pro": 0.6722,
+ "seconds_fit": 1.3,
+  manipulated_front  {'image_auroc': 0.511, 'pixel_auroc': 0.838, 'pro': 0.47}
+  scratch_head       {'image_auroc': 0.448, 'pixel_auroc': 0.94, 'pro': 0.777}
+  scratch_neck       {'image_auroc': 0.494, 'pixel_auroc': 0.934, 'pro': 0.778}
+  thread_side        {'image_auroc': 0.399, 'pixel_auroc': 0.866, 'pro': 0.599}
+  thread_top         {'image_auroc': 0.543, 'pixel_auroc': 0.927, 'pro': 0.767}
+=== abl_fewshot_n5_s0 11:28:28
+ "image_auroc": 0.5901,
+ "pixel_auroc": 0.9238,
+ "pro": 0.7147,
+ "seconds_fit": 1.5,
+  manipulated_front  {'image_auroc': 0.555, 'pixel_auroc': 0.893, 'pro': 0.59}
+  scratch_head       {'image_auroc': 0.584, 'pixel_auroc': 0.93, 'pro': 0.78}
+  scratch_neck       {'image_auroc': 0.646, 'pixel_auroc': 0.953, 'pro': 0.833}
+  thread_side        {'image_auroc': 0.596, 'pixel_auroc': 0.93, 'pro': 0.702}
+  thread_top         {'image_auroc': 0.566, 'pixel_auroc': 0.936, 'pro': 0.766}
+=== abl_fewshot_n5_s1 11:28:46
+ "image_auroc": 0.5046,
+ "pixel_auroc": 0.9293,
+ "pro": 0.7449,
+ "seconds_fit": 1.4,
+  manipulated_front  {'image_auroc': 0.507, 'pixel_auroc': 0.897, 'pro': 0.666}
+  scratch_head       {'image_auroc': 0.552, 'pixel_auroc': 0.95, 'pro': 0.821}
+  scratch_neck       {'image_auroc': 0.526, 'pixel_auroc': 0.964, 'pro': 0.858}
+  thread_side        {'image_auroc': 0.432, 'pixel_auroc': 0.893, 'pro': 0.651}
+  thread_top         {'image_auroc': 0.503, 'pixel_auroc': 0.934, 'pro': 0.786}
+=== abl_fewshot_n5_s2 11:29:04
+ "image_auroc": 0.4441,
+ "pixel_auroc": 0.9176,
+ "pro": 0.7322,
+ "seconds_fit": 1.5,
+  manipulated_front  {'image_auroc': 0.434, 'pixel_auroc': 0.857, 'pro': 0.552}
+  scratch_head       {'image_auroc': 0.463, 'pixel_auroc': 0.933, 'pro': 0.778}
+  scratch_neck       {'image_auroc': 0.463, 'pixel_auroc': 0.95, 'pro': 0.829}
+  thread_side        {'image_auroc': 0.393, 'pixel_auroc': 0.884, 'pro': 0.688}
+  thread_top         {'image_auroc': 0.464, 'pixel_auroc': 0.932, 'pro': 0.77}
+=== abl_fewshot_n10_s0 11:29:22
+ "image_auroc": 0.6483,
+ "pixel_auroc": 0.9473,
+ "pro": 0.7958,
+ "seconds_fit": 1.6,
+  manipulated_front  {'image_auroc': 0.504, 'pixel_auroc': 0.916, 'pro': 0.696}
+  scratch_head       {'image_auroc': 0.644, 'pixel_auroc': 0.952, 'pro': 0.839}
+  scratch_neck       {'image_auroc': 0.819, 'pixel_auroc': 0.981, 'pro': 0.92}
+  thread_side        {'image_auroc': 0.625, 'pixel_auroc': 0.943, 'pro': 0.783}
+  thread_top         {'image_auroc': 0.642, 'pixel_auroc': 0.967, 'pro': 0.866}
+=== abl_fewshot_n10_s1 11:29:43
+ "image_auroc": 0.5204,
+ "pixel_auroc": 0.9372,
+ "pro": 0.7707,
+ "seconds_fit": 1.6,
+  manipulated_front  {'image_auroc': 0.55, 'pixel_auroc': 0.91, 'pro': 0.703}
+  scratch_head       {'image_auroc': 0.528, 'pixel_auroc': 0.936, 'pro': 0.773}
+  scratch_neck       {'image_auroc': 0.548, 'pixel_auroc': 0.965, 'pro': 0.869}
+  thread_side        {'image_auroc': 0.422, 'pixel_auroc': 0.899, 'pro': 0.689}
+  thread_top         {'image_auroc': 0.549, 'pixel_auroc': 0.942, 'pro': 0.811}
+=== abl_fewshot_n10_s2 11:30:04
+ "image_auroc": 0.5284,
+ "pixel_auroc": 0.9292,
+ "pro": 0.7492,
+ "seconds_fit": 1.7,
+  manipulated_front  {'image_auroc': 0.48, 'pixel_auroc': 0.889, 'pro': 0.637}
+  scratch_head       {'image_auroc': 0.512, 'pixel_auroc': 0.921, 'pro': 0.747}
+  scratch_neck       {'image_auroc': 0.576, 'pixel_auroc': 0.966, 'pro': 0.882}
+  thread_side        {'image_auroc': 0.51, 'pixel_auroc': 0.893, 'pro': 0.661}
+  thread_top         {'image_auroc': 0.563, 'pixel_auroc': 0.944, 'pro': 0.808}
+=== abl_fewshot_n25_s0 11:30:24
+ "image_auroc": 0.6626,
+ "pixel_auroc": 0.9712,
+ "pro": 0.8601,
+ "seconds_fit": 2.1,
+  manipulated_front  {'image_auroc': 0.602, 'pixel_auroc': 0.955, 'pro': 0.826}
+  scratch_head       {'image_auroc': 0.635, 'pixel_auroc': 0.971, 'pro': 0.907}
+  scratch_neck       {'image_auroc': 0.813, 'pixel_auroc': 0.993, 'pro': 0.966}
+  thread_side        {'image_auroc': 0.531, 'pixel_auroc': 0.94, 'pro': 0.756}
+  thread_top         {'image_auroc': 0.723, 'pixel_auroc': 0.987, 'pro': 0.945}
+=== abl_fewshot_n25_s1 11:30:51
+ "image_auroc": 0.7202,
+ "pixel_auroc": 0.9653,
+ "pro": 0.8513,
+ "seconds_fit": 2.2,
+  manipulated_front  {'image_auroc': 0.681, 'pixel_auroc': 0.953, 'pro': 0.832}
+  scratch_head       {'image_auroc': 0.705, 'pixel_auroc': 0.967, 'pro': 0.884}
+  scratch_neck       {'image_auroc': 0.82, 'pixel_auroc': 0.989, 'pro': 0.955}
+  thread_side        {'image_auroc': 0.604, 'pixel_auroc': 0.943, 'pro': 0.785}
+  thread_top         {'image_auroc': 0.784, 'pixel_auroc': 0.971, 'pro': 0.902}
+=== abl_fewshot_n25_s2 11:31:18
+ "image_auroc": 0.7301,
+ "pixel_auroc": 0.9704,
+ "pro": 0.8788,
+ "seconds_fit": 2.1,
+  manipulated_front  {'image_auroc': 0.623, 'pixel_auroc': 0.95, 'pro': 0.81}
+  scratch_head       {'image_auroc': 0.657, 'pixel_auroc': 0.968, 'pro': 0.899}
+  scratch_neck       {'image_auroc': 0.875, 'pixel_auroc': 0.995, 'pro': 0.979}
+  thread_side        {'image_auroc': 0.688, 'pixel_auroc': 0.949, 'pro': 0.827}
+  thread_top         {'image_auroc': 0.803, 'pixel_auroc': 0.985, 'pro': 0.943}
+=== abl_fewshot_n50_s0 11:31:45
+ "image_auroc": 0.7819,
+ "pixel_auroc": 0.9786,
+ "pro": 0.8876,
+ "seconds_fit": 2.9,
+  manipulated_front  {'image_auroc': 0.725, 'pixel_auroc': 0.971, 'pro': 0.885}
+  scratch_head       {'image_auroc': 0.757, 'pixel_auroc': 0.98, 'pro': 0.931}
+  scratch_neck       {'image_auroc': 0.883, 'pixel_auroc': 0.996, 'pro': 0.979}
+  thread_side        {'image_auroc': 0.682, 'pixel_auroc': 0.952, 'pro': 0.794}
+  thread_top         {'image_auroc': 0.858, 'pixel_auroc': 0.992, 'pro': 0.967}
+=== abl_fewshot_n100_s0 11:32:24
+ "image_auroc": 0.867,
+ "pixel_auroc": 0.9851,
+ "pro": 0.9164,
+ "seconds_fit": 4.2,
+  manipulated_front  {'image_auroc': 0.816, 'pixel_auroc': 0.982, 'pro': 0.929}
+  scratch_head       {'image_auroc': 0.843, 'pixel_auroc': 0.988, 'pro': 0.958}
+  scratch_neck       {'image_auroc': 0.956, 'pixel_auroc': 0.998, 'pro': 0.988}
+  thread_side        {'image_auroc': 0.776, 'pixel_auroc': 0.966, 'pro': 0.847}
+  thread_top         {'image_auroc': 0.938, 'pixel_auroc': 0.995, 'pro': 0.982}
+=== abl_res_128 11:33:25
+ "image_auroc": 0.8039,
+ "pixel_auroc": 0.9244,
+ "pro": 0.69,
+ "seconds_fit": 18.9,
+  manipulated_front  {'image_auroc': 0.811, 'pixel_auroc': 0.96, 'pro': 0.828}
+  scratch_head       {'image_auroc': 0.692, 'pixel_auroc': 0.839, 'pro': 0.544}
+  scratch_neck       {'image_auroc': 0.884, 'pixel_auroc': 0.98, 'pro': 0.891}
+  thread_side        {'image_auroc': 0.803, 'pixel_auroc': 0.886, 'pro': 0.6}
+  thread_top         {'image_auroc': 0.827, 'pixel_auroc': 0.972, 'pro': 0.875}
+=== abl_res_256_crop224 11:33:57
+ "image_auroc": 0.958,
+ "pixel_auroc": 0.989,
+ "pro": 0.9359,
+ "seconds_fit": 94.4,
+  manipulated_front  {'image_auroc': 0.933, 'pixel_auroc': 0.994, 'pro': 0.976}
+  scratch_head       {'image_auroc': 0.946, 'pixel_auroc': 0.991, 'pro': 0.971}
+  scratch_neck       {'image_auroc': 0.994, 'pixel_auroc': 0.999, 'pro': 0.993}
+  thread_side        {'image_auroc': 0.92, 'pixel_auroc': 0.977, 'pro': 0.889}
+  thread_top         {'image_auroc': 0.995, 'pixel_auroc': 0.998, 'pro': 0.986}
+=== abl_res_384 11:35:53
+ "image_auroc": 0.9764,
+ "pixel_auroc": 0.9952,
+ "pro": 0.9718,
+ "seconds_fit": 580.8,
+  manipulated_front  {'image_auroc': 0.966, 'pixel_auroc': 0.994, 'pro': 0.978}
+  scratch_head       {'image_auroc': 0.988, 'pixel_auroc': 0.999, 'pro': 0.996}
+  scratch_neck       {'image_auroc': 0.997, 'pixel_auroc': 0.999, 'pro': 0.997}
+  thread_side        {'image_auroc': 0.935, 'pixel_auroc': 0.994, 'pro': 0.959}
+  thread_top         {'image_auroc': 0.994, 'pixel_auroc': 0.999, 'pro': 0.994}
+ALL_DONE
