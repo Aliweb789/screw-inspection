@@ -375,3 +375,52 @@ Conclusions
 2. It costs ~0.012 clean image AUROC. The honest trade: a robust model for a rig where blur/noise vary a bit, the sharp model if conditions are controlled.
 3. Per-image NORM is a cheap calibration patch for global shifts (noise, dark background), harmful for brightness changes that carry the signal (M6 lighting confound), and should not be used alone.
 Caveats: one seed per model; augmentation drawn once; test noise realisation fixed (seed 0, as in M6); FPR resolution is 1/41 = 0.024; thresholds come from 20 clean good images so a threshold shift of one image moves FPR visibly (e.g. AUG-3X clean FPR .05 = 2 images); the test levels were fixed before the run. The training-range boundary was chosen by me (sigma <= 2, sd <= 15) in advance; nothing was tuned on test.
+
+---
+## M10: PRE-REGISTERED "crop to the screw" for background swaps and camera shift (written before any M10 result)
+Problem (M6): background swaps destroy the model (pixel AUROC 0.15-0.24, PRO ~0, FPR 1.00; the map lights up the new background) and a camera shift of 8 px at 256 px gives FPR 0.37 / image AUROC 0.80 (16 px: FPR 1.00).
+Preprocessing (src/crop.py), applied IDENTICALLY to train, validation and test images before the fast config (WRN50 layer 2, 256 px, 10% coreset, seed 0):
+ SEGMENT: local background = median blur (51 px) of the grey image; object = |grey - local bg| > 25, 3x3 closing, largest connected component, 5x5 dilation. (Simple on purpose; no learned segmenter; thresholds fixed now.)
+ C1 MASK: pixels outside the object are replaced by a constant grey (the clean-train median background, ~190).
+ C2 CENTER: translate the image so the object's centroid is at the image centre (empty area filled with the same constant).
+ C3 MASK+CENTER.
+Ground-truth masks are translated with the same shift so pixel metrics stay valid. Thresholds for each variant: max score of the 20 clean held-out good images, preprocessed the same way. One seed, no tuning; levels of perturbation = the M6 ones.
+Conditions: clean; shift 4/8/16 px; background dark/bright/texture/gradient; regression set blur 1, noise 10, rotation 15 deg, brightness x1.2.
+Known in advance: the clean background is BRIGHTER on defective test images than on good ones (M2: background brightness alone gives image AUROC 1.000). Masking the background removes that cue, so a clean image-AUROC DROP is expected, and its size measures how much of the old 0.971 leaned on lighting.
+Hypotheses:
+ H13 MASK (C1, C3) makes UNIFORM background swaps (dark, bright) harmless: AUROC within 0.03 of that variant's own clean value, FPR <= 0.10. TEXTURE and GRADIENT backgrounds will NOT be fixed by an intensity-threshold segmenter (it will mark parts of the background as object): I expect FPR > 0.3 or AUROC < 0.85 for at least one of them.
+ H14 CENTER (C2, C3) removes the shift problem: shift 8 px AUROC >= 0.95 and FPR <= 0.15; shift 16 px also (the screw stays in frame).
+ H15 Clean cost of MASK variants: image AUROC drops by 0.01-0.08 (lighting cue removed); PRO and pixel AUROC change by <= 0.02. A drop above 0.08 or an increase would both be reported as surprises.
+ H16 No variant helps blur, noise or rotation (those fail for feature reasons, M6/M9); brightness x1.2 might improve for MASK variants because the background no longer carries the gain.
+Cost: three fits ~2.5 min each + evaluation ~2-3 min each => ~15 min total.
+AMENDMENTS made before any model was fitted or scored (found while checking the segmenter visually on clean images and on swapped backgrounds; only masks/images were looked at, no scores, no labels):
+ (a) FILL = 199 (measured clean-train median background, 198.9 +/- 5.8), not the "~190" I wrote; the pre-registered rule (clean-train median) is unchanged.
+ (b) The segmenter as pre-registered (median blur 51, 3x3 closing, largest component) left the uniform shaft interior as "background" (the shaft is not different from its local median): the shaft became hollow and filled with background grey, which would erase scratch_neck defects. Fixed by (i) 17x17 elliptical closing instead of 3x3 and (ii) filling the external contour. After the fix the clean masks are solid (area 12.0-12.4% of the image on 12 test images). Thresholds (25, 51 px) unchanged.
+ Segmentation quality on swapped backgrounds (12 test images, IoU against the mask found on the clean image; still measured before any model result): dark 0.45, bright 0.87, texture 0.66, gradient 0.92. So dark and texture backgrounds are segmented poorly (dark: the grey halo my own swap_background leaves around the screw plus screw areas darker than the new background; texture: blobs of the texture are marked as object). This was known before the models ran and makes H13 a test of the whole pipeline, not of an ideal segmenter.
+
+### M10 RESULTS (results/m10_crop.csv, m10_crop.png, m10_prep_examples.png; fits ~2.5 min each, bank/inference unchanged; segmentation adds a few ms per image)
+Image AUROC / false-alarm rate (pixel AUROC / PRO in brackets) at each variant's own clean-validation threshold:
+| condition | none | MASK | CENTER | MASK+CENTER |
+|---|---|---|---|---|
+| clean | .971/.02 (.994/.961) | .887/.10 (.992/.958) | .934/.07 (.994/.955) | .886/.05 (.993/.958) |
+| shift 4px | .936/.02 | .872/.05 | .907/.17 | .886/.05 |
+| shift 8px | .795/.37 (.990/.926) | .631/.27 | .849/.37 | .853/.07 (.992/.956) |
+| shift 16px | .656/1.00 (.936/.697) | .580/.68 | .591/.98 | .811/.10 (.992/.954) |
+| bg dark | .673/1.00 (.181/.000) | .721/1.00 (.865/.532) | .735/1.00 | .746/1.00 (.875/.562) |
+| bg bright | .432/1.00 (.200/.000) | .323/1.00 (.935/.737) | .310/1.00 | .381/1.00 (.938/.749) |
+| bg gradient | .488/1.00 (.235/.000) | .617/.80 (.962/.841) | .482/1.00 | .673/.68 (.965/.851) |
+| bg texture | .500/1.00 (.152/.001) | .459/1.00 (.118/.000) | .496/1.00 | .471/1.00 (.127/.000) |
+| rotate 15deg | .598/1.00 (.964/.824) | .698/.27 (.987/.934) | .727/1.00 | .736/.17 (.989/.944) |
+| brightness x1.2 | .992/.00 (.952/.769) | .987/.00 (.991/.954) | .972/.10 | .977/.00 (.992/.959) |
+| blur 1 / noise 10 | .648 / .669 (FPR 1.00) | .457 / .701 (1.00) | .833 / .801 (.93 / 1.00) | .449 / .795 (.76 / 1.00) |
+Clean recall at the threshold: none .655, MASK .319, CENTER .840, BOTH .227 (thresholds 1.19 / 1.36 / 1.15 / 1.42: a max over only 20 images is a noisy statistic).
+Hypotheses
+- H13 (mask makes uniform background swaps harmless) REFUTED at the image level: dark .72, bright .32 (BELOW chance), FPR 1.00 for both; texture not fixed, as predicted; gradient only partly (FPR .68-.80). But the PIXEL-level collapse is largely repaired: pixel AUROC dark .18 -> .87, bright .20 -> .94, gradient .24 -> .96; PRO 0 -> .53 / .74 / .84 (texture stays at 0.12 / PRO 0). So after masking the map points at the screw again, but the image score is still pushed above the clean threshold. Likely contributors (not isolated): a grey halo that my own swap_background leaves around the screw (included in the mask, different from clean-image shadows; segmentation IoU vs clean mask was only .45 for dark), and object-edge artifacts. Because the swap tool is part of the problem, this result limits what can be said about real tray changes.
+- H14 (centering removes the shift problem) PARTLY: CENTER alone does not (shift 8: .849 / FPR .37; shift 16: .591 / FPR .98; my shift fills with replicated edge stripes that centering moves into the frame). MASK+CENTER does fix the DECISIONS: FPR .07 (8 px) and .10 (16 px) vs .37 and 1.00, PRO .956 / .954 vs .926 / .697, and AUROC loses only .03 / .075 relative to its own clean value (none: .18 / .31). It misses my AUROC target (>=.95) mainly because its clean AUROC is only .886.
+- H15 (clean cost of masking) CONFIRMED and slightly larger than my range: image AUROC .971 -> .887 (-0.084; I allowed up to 0.08), pixel and PRO unchanged (.992-.993, .958 vs .961). CENTER alone costs .037 (.934). Interpretation consistent with M2 (not proven): about 8 points of the original image AUROC leaned on the background brightness cue (defective images have brighter backgrounds); localisation did not. PRO and pixel AUROC are the numbers to trust on this dataset.
+- H16 MIXED: blur/noise not fixed (FPR 0.76-1.00), but unexpectedly CENTER improved blur 1 (.648 -> .833) and noise 10 (.669 -> .801; still FPR 1.00), MASK made blur 1 worse (.457), and MASK helped rotation 15 deg (.598/1.00 -> .698/.27; BOTH .736/.17, PRO .824 -> .944) and brightness x1.2 (PRO .769 -> .954/.959), probably because the replicated-border corners and the bright background of the perturbed images are masked out. Why centering helps blur/noise was not investigated (could be fewer edge patches, or luck: single seed).
+Conclusions
+1. MASK+CENTER is a real fix for camera shift and (as a side effect) for small rotations and global brightness, at the cost of ~0.085 image AUROC and recall at the val-max threshold (.655 -> .227, partly threshold noise): a trade-off for a rig whose parts move, not a free improvement.
+2. Background swaps are NOT fixed at the decision level; at the localisation level they are mostly repaired except for textured backgrounds, where a simple intensity segmenter fails. A learned/saliency segmenter or a calibrated physical rig would be needed (untested).
+3. The clean AUROC drop is evidence about the dataset, not only about the method: part of the headline image AUROC (0.97) on MVTec screw reflects the lighting cue.
+Caveats: single seed per model; segmenter amended once before any model result (see above); one test-set pass, nothing tuned on test; 41 good images (FPR step .024); background swaps use my own compositing tool (halo); shift uses replicated borders; thresholds from 20 clean images.

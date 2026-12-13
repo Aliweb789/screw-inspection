@@ -1,0 +1,85 @@
+patch features: 300 imgs -> 307,200 patches x 512d (0.63 GB)
+  coreset 5,000/30,720  (22s)
+  coreset 10,000/30,720  (43s)
+  coreset 15,000/30,720  (64s)
+  coreset 20,000/30,720  (86s)
+  coreset 25,000/30,720  (108s)
+  coreset 30,000/30,720  (128s)
+memory bank: 30,720 x 512d = 63 MB (features 5.1s, coreset 131.1s)
+[none] fit 138s
+[none] clean              img 0.971 pix 0.994 PRO 0.961 | FPR 0.02 recall 0.66
+[none] shift 4px          img 0.936 pix 0.993 PRO 0.959 | FPR 0.02 recall 0.71
+[none] shift 8px          img 0.795 pix 0.990 PRO 0.926 | FPR 0.37 recall 0.77
+[none] shift 16px         img 0.656 pix 0.936 PRO 0.697 | FPR 1.00 recall 1.00
+[none] background dark    img 0.673 pix 0.181 PRO 0.000 | FPR 1.00 recall 1.00
+[none] background bright  img 0.432 pix 0.200 PRO 0.000 | FPR 1.00 recall 1.00
+[none] background texture img 0.500 pix 0.152 PRO 0.001 | FPR 1.00 recall 1.00
+[none] background gradient img 0.488 pix 0.235 PRO 0.000 | FPR 1.00 recall 1.00
+[none] blur 1             img 0.648 pix 0.980 PRO 0.914 | FPR 1.00 recall 1.00
+[none] noise 10           img 0.669 pix 0.971 PRO 0.873 | FPR 1.00 recall 1.00
+[none] rotate 15deg       img 0.598 pix 0.964 PRO 0.824 | FPR 1.00 recall 1.00
+[none] brightness x1.2    img 0.992 pix 0.952 PRO 0.769 | FPR 0.00 recall 0.90
+patch features: 300 imgs -> 307,200 patches x 512d (0.63 GB)
+  coreset 5,000/30,720  (23s)
+  coreset 10,000/30,720  (46s)
+  coreset 15,000/30,720  (69s)
+  coreset 20,000/30,720  (90s)
+  coreset 25,000/30,720  (112s)
+  coreset 30,000/30,720  (134s)
+memory bank: 30,720 x 512d = 63 MB (features 4.5s, coreset 137.1s)
+[mask] fit 144s
+[mask] clean              img 0.887 pix 0.992 PRO 0.958 | FPR 0.10 recall 0.32
+[mask] shift 4px          img 0.872 pix 0.990 PRO 0.948 | FPR 0.05 recall 0.28
+[mask] shift 8px          img 0.631 pix 0.990 PRO 0.949 | FPR 0.27 recall 0.39
+[mask] shift 16px         img 0.580 pix 0.988 PRO 0.940 | FPR 0.68 recall 0.70
+[mask] background dark    img 0.721 pix 0.865 PRO 0.532 | FPR 1.00 recall 1.00
+[mask] background bright  img 0.323 pix 0.935 PRO 0.737 | FPR 1.00 recall 1.00
+[mask] background texture img 0.459 pix 0.118 PRO 0.000 | FPR 1.00 recall 1.00
+[mask] background gradient img 0.617 pix 0.962 PRO 0.841 | FPR 0.80 recall 0.97
+[mask] blur 1             img 0.457 pix 0.972 PRO 0.880 | FPR 1.00 recall 1.00
+[mask] noise 10           img 0.701 pix 0.976 PRO 0.888 | FPR 1.00 recall 1.00
+[mask] rotate 15deg       img 0.698 pix 0.987 PRO 0.934 | FPR 0.27 recall 0.42
+[mask] brightness x1.2    img 0.987 pix 0.991 PRO 0.954 | FPR 0.00 recall 0.50
+patch features: 300 imgs -> 307,200 patches x 512d (0.63 GB)
+  coreset 5,000/30,720  (20s)
+  coreset 10,000/30,720  (40s)
+  coreset 15,000/30,720  (60s)
+  coreset 20,000/30,720  (80s)
+  coreset 25,000/30,720  (100s)
+  coreset 30,000/30,720  (120s)
+memory bank: 30,720 x 512d = 63 MB (features 4.4s, coreset 123.4s)
+[center] fit 130s
+[center] clean              img 0.934 pix 0.994 PRO 0.955 | FPR 0.07 recall 0.84
+[center] shift 4px          img 0.907 pix 0.994 PRO 0.952 | FPR 0.17 recall 0.85
+[center] shift 8px          img 0.849 pix 0.990 PRO 0.928 | FPR 0.37 recall 0.88
+[center] shift 16px         img 0.591 pix 0.975 PRO 0.860 | FPR 0.98 recall 0.94
+[center] background dark    img 0.735 pix 0.335 PRO 0.034 | FPR 1.00 recall 1.00
+[center] background bright  img 0.310 pix 0.392 PRO 0.012 | FPR 1.00 recall 1.00
+[center] background texture img 0.496 pix 0.151 PRO 0.000 | FPR 1.00 recall 1.00
+[center] background gradient img 0.482 pix 0.331 PRO 0.001 | FPR 1.00 recall 1.00
+[center] blur 1             img 0.833 pix 0.989 PRO 0.948 | FPR 0.93 recall 0.99
+[center] noise 10           img 0.801 pix 0.976 PRO 0.901 | FPR 1.00 recall 1.00
+[center] rotate 15deg       img 0.727 pix 0.979 PRO 0.878 | FPR 1.00 recall 1.00
+[center] brightness x1.2    img 0.972 pix 0.957 PRO 0.788 | FPR 0.10 recall 0.99
+patch features: 300 imgs -> 307,200 patches x 512d (0.63 GB)
+  coreset 5,000/30,720  (20s)
+  coreset 10,000/30,720  (42s)
+  coreset 15,000/30,720  (63s)
+  coreset 20,000/30,720  (83s)
+  coreset 25,000/30,720  (103s)
+  coreset 30,000/30,720  (123s)
+memory bank: 30,720 x 512d = 63 MB (features 4.4s, coreset 126.4s)
+[both] fit 133s
+[both] clean              img 0.886 pix 0.993 PRO 0.958 | FPR 0.05 recall 0.23
+[both] shift 4px          img 0.886 pix 0.993 PRO 0.958 | FPR 0.05 recall 0.23
+[both] shift 8px          img 0.853 pix 0.992 PRO 0.956 | FPR 0.07 recall 0.23
+[both] shift 16px         img 0.811 pix 0.992 PRO 0.954 | FPR 0.10 recall 0.25
+[both] background dark    img 0.746 pix 0.875 PRO 0.562 | FPR 1.00 recall 1.00
+[both] background bright  img 0.381 pix 0.938 PRO 0.749 | FPR 1.00 recall 1.00
+[both] background texture img 0.471 pix 0.127 PRO 0.000 | FPR 1.00 recall 1.00
+[both] background gradient img 0.673 pix 0.965 PRO 0.851 | FPR 0.68 recall 0.95
+[both] blur 1             img 0.449 pix 0.977 PRO 0.898 | FPR 0.76 recall 0.80
+[both] noise 10           img 0.795 pix 0.979 PRO 0.903 | FPR 1.00 recall 1.00
+[both] rotate 15deg       img 0.736 pix 0.989 PRO 0.944 | FPR 0.17 recall 0.35
+[both] brightness x1.2    img 0.977 pix 0.992 PRO 0.959 | FPR 0.00 recall 0.33
+done

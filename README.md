@@ -64,6 +64,8 @@ Fast config, only test images perturbed, threshold fixed from clean good images 
 
 **Fix attempt for blur and noise (M9, `results/m9_robust.png`).** Refitting with each training image used three times (clean + blurred + noisy, same bank size) takes blur sigma 1-2 and noise sd 5-10 from "every good part rejected" to a 2-10 % false-alarm rate with image AUROC 0.88-0.95, at a clean cost of 0.012 image AUROC and no extra inference time. It does not extrapolate (blur sigma 3, noise sd 20-40 still fail), does nothing for camera shift or rotation, and per-image score normalisation alone only fixes the calibration, not the ranking.
 
+**Fix attempt for background and shift (M10, `results/m10_crop.png`).** Segmenting the screw, painting the background a constant grey and centring the object fixes camera shift (8-16 px: false-alarm rate 0.37 / 1.00 -> 0.07 / 0.10) and incidentally small rotations and brightness changes, and repairs localisation under background swaps (pixel AUROC 0.2 -> 0.9). It does not fix the image-level decision under background swaps, fails on textured backgrounds, and costs 0.085 image AUROC on clean images (0.971 -> 0.886, localisation unchanged), which suggests part of the headline image AUROC came from the background-brightness cue.
+
 ## Demo and latency (Milestone 7)
 
 ```bash
@@ -93,7 +95,7 @@ The "two screws" logical-anomaly test is **inconclusive**: the pasted screws lea
 ## What I'd do next
 
 - Make the threshold trustworthy: more good validation images, a few real defects, subtler synthetic defects, and calibrate against the real cost ratio.
-- Remaining robustness gaps: cropping to the object (background swaps), camera shift, rotation, and blur/noise beyond the augmented range. Blur/noise augmentation and per-image normalisation were tested (M9, below); the rest are untested hypotheses.
+- Remaining robustness gaps: background swaps at the decision level (a learned segmenter or fixed rig; M10), and blur/noise beyond the augmented range (M9). Object-centred preprocessing fixes camera shift but costs clean image AUROC (M10).
 - A real logical-anomaly test (MVTec LOCO) and a method that sees layout, not just patches.
 - Own photos with the capture protocol, a locked rig and shuffled capture order, then re-run the sanity script before any model.
 - Try a smaller coreset for speed, test the ONNX model on a CUDA or Linux machine, and add dynamic batching / quantisation.
