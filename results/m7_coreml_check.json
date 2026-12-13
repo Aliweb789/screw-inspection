@@ -1,0 +1,54 @@
+{
+ "fp32/CPU_ONLY": {
+  "max_abs_score_diff": 2.0265579223632812e-06,
+  "mean_abs_score_diff": 5.733221769332886e-07,
+  "image_auroc": 0.9713055954088953,
+  "flips_vs_pytorch_at_thr": 0,
+  "median_ms": 61.54054153012112,
+  "p95_ms": 120.74285687413054
+ },
+ "fp32/CPU_AND_GPU": {
+  "max_abs_score_diff": 1.5497207641601562e-06,
+  "mean_abs_score_diff": 4.6640634536743165e-07,
+  "image_auroc": 0.9713055954088953,
+  "flips_vs_pytorch_at_thr": 0,
+  "median_ms": 36.43862501485273,
+  "p95_ms": 39.61971666431052
+ },
+ "fp32/ALL": {
+  "max_abs_score_diff": 1.5497207641601562e-06,
+  "mean_abs_score_diff": 4.6640634536743165e-07,
+  "image_auroc": 0.9713055954088953,
+  "flips_vs_pytorch_at_thr": 0,
+  "median_ms": 36.76535404520109,
+  "p95_ms": 37.88220860878937,
+  "pixel_auroc": 0.9943727948895812,
+  "pro": 0.9606681616732168
+ },
+ "fp16/CPU_ONLY": {
+  "max_abs_score_diff": 0.22037208080291748,
+  "mean_abs_score_diff": 0.03831200636923313,
+  "image_auroc": 0.9633121541299446,
+  "flips_vs_pytorch_at_thr": 14,
+  "median_ms": 29.12104147253558,
+  "p95_ms": 32.15725202462636
+ },
+ "fp16/CPU_AND_GPU": {
+  "max_abs_score_diff": 0.002312898635864258,
+  "mean_abs_score_diff": 0.0006452161818742752,
+  "image_auroc": 0.9712031153924984,
+  "flips_vs_pytorch_at_thr": 0,
+  "median_ms": 30.381145945284516,
+  "p95_ms": 31.99179821531288
+ },
+ "fp16/ALL": {
+  "max_abs_score_diff": 0.006733894348144531,
+  "mean_abs_score_diff": 0.002398731932044029,
+  "image_auroc": 0.9711006353761016,
+  "flips_vs_pytorch_at_thr": 0,
+  "median_ms": 27.284042036626488,
+  "p95_ms": 31.523391621885818,
+  "pixel_auroc": 0.9943902906137163,
+  "pro": 0.9609917349138866
+ }
+}

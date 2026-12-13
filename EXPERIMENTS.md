@@ -267,3 +267,24 @@ Caveats: anomalib scores are normalised and clipped to [0,1]: 16/160 images tie 
 H7 SUPPORTED (PaDiM -0.14 image AUROC). My fast config (L2) beats both anomalib models on this part, but it was chosen on the test set (M5 caveat); the anomalib runs were not tuned at all.
 
 ## M8 status: complete (anomalib comparison done; logical case inconclusive because the synthetic composite is not clean).
+
+---
+## M7b: CoreML export (fast config; coremltools 9.0 installed with the user's OK into the main .venv; torch 2.15 is newer than the 2.7 coremltools has been tested with, so every claim below was verified by running)
+Code: src/export_coreml.py (export), src/coreml_check.py (parity/latency). Models: results/models/screw_L2_256_{fp32,fp16}.mlpackage (76 MB / 38 MB, git-ignored; recreate with `python src/export_coreml.py`).
+One model does everything: image (256x256 RGB) -> WRN50 up to layer2 -> 3x3 pool -> distances to the baked-in 30,720x512 memory bank -> min -> bilinear upsample -> Gaussian blur (sigma 4, symmetric padding as scipy) -> outputs anomaly_map and score. Decision threshold stays 1.191 outside the model. Not included: resizing from the camera resolution and the threshold.
+Checked on all 160 MVTec screw test images against the PyTorch deployment path (src/infer.py):
+| precision / compute units | median ms (p95) | max abs score diff | image AUROC | decision flips at thr 1.191 |
+|---|---|---|---|---|
+| PyTorch MPS (reference, M7) | 81 | 0 | 0.9713 | 0 |
+| fp32 CPU only | 61.5 (121) | <1e-4 | 0.9713 | 0 |
+| fp32 CPU+GPU | 36.4 (40) | <1e-4 | 0.9713 | 0 |
+| fp32 ALL (incl. Neural Engine) | 36.8 (38) | <1e-4 | 0.9713 | 0 (pixel 0.9944, PRO 0.9607 = same as PyTorch) |
+| fp16 CPU only | 29.1 (32) | 0.220 | 0.9633 | **14** |
+| fp16 CPU+GPU | 30.4 (32) | 0.0023 | 0.9712 | 0 |
+| fp16 ALL | 27.3 (32) | 0.0067 | 0.9711 | 0 (pixel 0.9944, PRO 0.9610) |
+Findings
+1. CoreML is 2-3x faster than my PyTorch/MPS path (81 ms -> 27-37 ms per image) with identical accuracy in fp32. Caveat: these timings include Python-side predict overhead; PyTorch's 81 ms includes numpy pre/post-processing, so the comparison is end-to-end-ish, not kernel-to-kernel.
+2. BUG FOUND IN TESTING (not obvious): the first export returned an all-zero anomaly map on the CPU-only backend and on fp16+Neural Engine (image AUROC 0.500, 79 decision flips), while the GPU path was exact. Cause isolated by bisecting: features and distance matrix were correct; any reduce min/max over the (1024 x 30,720) distance tensor returned 0 on the CPU backend. Replacing the reduction by topk(k=1) fixed every backend. Without the parity check across compute units this would have shipped silently, since CoreML picks the compute unit at runtime. Root cause inside CoreML not investigated.
+3. fp16 is NOT free on every backend: with the norm-trick distance (|a|^2+|b|^2-2ab) fp16 cancellation errors on CPU-only flip 14/160 decisions (AUROC 0.9633) while GPU/ANE fp16 stay within 0.007. For a deployment that cannot pin compute units, use fp32 (same speed class on GPU/ANE: 36 ms) or pin fp16 to GPU/ALL.
+4. Tested only on this Mac (Apple Silicon) and macOS target 13. Not tested on iOS or Intel. ONNX export still not done.
+Not wired into the Gradio demo (demo uses the PyTorch path).

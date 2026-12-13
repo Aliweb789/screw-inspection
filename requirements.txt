@@ -155,3 +155,7 @@ webcolors==25.10.0
 webencodings==0.6.1
 websocket-client==1.9.2
 widgetsnbextension==4.0.16
+cattrs==26.2.1
+coremltools==9.0
+protobuf==7.37.0
+pyaml==26.7.0
