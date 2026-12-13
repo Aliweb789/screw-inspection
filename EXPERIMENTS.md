@@ -252,5 +252,18 @@ Built from test-good images only; placement succeeded for 23/41 base images (lar
 | good (41) | 0.990 | 2.4% | n/a |
 | two screws (23) | 1.604 | 100% | 1.000 |
 | SEAM ONLY control (23) | 1.788 | 100% | 1.000 |
-AUROC(two screws vs seam-only) = 0.006: the seam-only control scores HIGHER than the image with the extra screw in 23/23 pairs... (0.006 means two-screws is almost always lower). The heat peak lies on the pasted region in 23/23 for both.
+AUROC(two screws vs seam-only) = 0.006: in almost every pair the seam-only control scores HIGHER than the image with the extra screw (I did not count pairs individually). The heat peak lies on the pasted region in 23/23 for both.
 Interpretation: H8 supported in the sense that the extra-screw images are not distinguished from the control. But the test is NOT a clean logical-anomaly test: even after one fix (tight mask + background brightness matching), the pasted region keeps a visible halo / texture mismatch (see figure), and the map highlights the whole halo, not the screw. So all that is shown is that PatchCore flags paste artifacts; whether it would notice a wrong COUNT of otherwise perfect screws is NOT tested. Expectation from the method (not shown here): a patch-level nearest-neighbour model has no mechanism for counting or arrangement, because each patch of a second normal screw looks normal. A real test needs a real logical dataset (MVTec LOCO is a multi-GB download, not requested) or a cleaner synthetic composite (e.g. same-background rig photos with a physically placed second screw).
+
+### anomalib PatchCore (same data/backbone/layers/coreset; k=9 re-weighting; trained on all 320 good; metrics by my eval.py)
+| method (screw, 256 px) | image AUROC | pixel AUROC | PRO | fit | inference |
+|---|---|---|---|---|---|
+| mine, WRN50 L2+3, 10% coreset (3 seeds) | 0.946 +/- 0.003 | 0.991 | 0.947 | 145 s | 99 ms (batched) |
+| anomalib PatchCore, same settings | 0.962 | 0.989 | 0.941 | 3424 s (57 min) | 249 ms/img (predict loop) |
+| anomalib PaDiM (ResNet18 L1-3) | 0.805 | 0.980 | 0.904 | 16 s | 55 ms |
+| mine, fast config (L2, 256) | 0.971 | 0.994 | 0.961 | 139 s | 58 ms (batched), 81 ms (batch 1) |
+H6 SUPPORTED: anomalib PatchCore is within the pre-registered band (image +0.016 < 0.02; pixel -0.002; PRO -0.006). My from-scratch implementation reproduces the reference implementation to within about 1.6 points of image AUROC, which is ~5 seed-sds (0.003): a small, real, unexplained difference in anomalib's favour on image AUROC (candidates, untested: k=9 score re-weighting, 20 extra training images). It is not the cause of the gap to the published ~98% on screw (anomalib itself gets 0.962), so that gap comes from elsewhere (evaluation details, resolution; unresolved).
+Caveats: anomalib scores are normalised and clipped to [0,1]: 16/160 images tie at the maximum 1.000 (AUROC counts ties as half; effect likely small but real). Single seed. Fit times compare different implementations on the same Mac (my coreset loop uses a norm-trick matvec, anomalib's is ~10x slower per iteration), not the algorithms.
+H7 SUPPORTED (PaDiM -0.14 image AUROC). My fast config (L2) beats both anomalib models on this part, but it was chosen on the test set (M5 caveat); the anomalib runs were not tuned at all.
+
+## M8 status: complete (anomalib comparison done; logical case inconclusive because the synthetic composite is not clean).
