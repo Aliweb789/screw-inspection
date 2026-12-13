@@ -20,13 +20,14 @@ def greedy_coreset(P, m, seed=0, log=print):
     return sel
 
 
-def nn_dist(bank, q, backend="torch", chunk=2048):
+def nn_dist(bank, q, backend="torch", chunk=None):
     """Distance from each query patch to its nearest bank patch (k=1)."""
     if backend == "faiss":   # NOT safe inside a torch process on macOS (libomp clash); see src/faiss_check.py
         import faiss; faiss.omp_set_num_threads(1)
         idx = faiss.IndexFlatL2(bank.shape[1]); idx.add(bank.numpy())
         d, _ = idx.search(q.numpy(), 1); return torch.from_numpy(np.sqrt(np.maximum(d[:, 0], 0)))
     dev = get_device(); b = bank.to(dev); out = []
+    chunk = chunk or int(max(64, min(4096, 2.5e8 // len(bank))))   # keep the (chunk x bank) distance matrix ~1 GB
     for i in range(0, len(q), chunk):
         out.append(torch.cdist(q[i:i + chunk].to(dev), b).min(1).values.cpu())
     return torch.cat(out)

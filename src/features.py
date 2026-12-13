@@ -56,7 +56,7 @@ class FeatureExtractor:
         f = torch.cat(fs, 1)                                    # (B, C, h, w): e.g. 512+1024 = 1536
         B, C = f.shape[:2]
         f = f.permute(0, 2, 3, 1)                                # (B, h, w, C)
-        if self.out_dim and self.out_dim != C:                  # adaptive avg pool over channels, as a matmul
+        if self.out_dim and self.out_dim < C:                   # adaptive avg pool over channels, as a matmul (only ever reduces)
             f = f @ self._pool_matrix(C).to(f.device)
         return f
 
