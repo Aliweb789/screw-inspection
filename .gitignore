@@ -12,3 +12,5 @@ data/mvtec_metal_nut/*
 !data/mvtec_metal_nut/.gitkeep
 results/models/
 .venv-anomalib
+results/anomalib/*/Padim/
+results/anomalib/*/Patchcore/
