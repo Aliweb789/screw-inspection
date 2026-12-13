@@ -1,0 +1,39 @@
+{
+ "image_auroc": 0.9990224828934506,
+ "pixel_auroc": 0.9895577756283527,
+ "pro": 0.9394416346190598,
+ "per_type": {
+  "bent": {
+   "image_auroc": 0.9981818181818182,
+   "pixel_auroc": 0.9964520749874981,
+   "pro": 0.9815855135979272
+  },
+  "color": {
+   "image_auroc": 1.0,
+   "pixel_auroc": 0.9952561769170375,
+   "pro": 0.9863173135802432
+  },
+  "flip": {
+   "image_auroc": 1.0,
+   "pixel_auroc": 0.9877029345146529,
+   "pro": 0.9590047342611576
+  },
+  "scratch": {
+   "image_auroc": 0.9980237154150198,
+   "pixel_auroc": 0.9807018251722444,
+   "pro": 0.9374735748130358
+  }
+ },
+ "threshold_val_max": 1.1209081411361694,
+ "test_false_alarm_rate": 0.18181818181818182,
+ "test_defect_recall": 1.0,
+ "seconds_fit": 77.1,
+ "ms_per_image_inference": 76.3,
+ "grid": [
+  32,
+  32
+ ],
+ "n_fit": 200,
+ "bank_patches": 20480,
+ "bank_mb": 83.9
+}

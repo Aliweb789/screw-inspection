@@ -1,0 +1,55 @@
+=== mn_A_L23_256_seed0 12:20:18
+ "image_auroc": 0.999,
+ "pixel_auroc": 0.9897,
+ "pro": 0.9396,
+ "seconds_fit": 76.5,
+  bent               {'image_auroc': 0.998, 'pixel_auroc': 0.997, 'pro': 0.982}
+  color              {'image_auroc': 1.0, 'pixel_auroc': 0.995, 'pro': 0.986}
+  flip               {'image_auroc': 1.0, 'pixel_auroc': 0.988, 'pro': 0.959}
+  scratch            {'image_auroc': 0.998, 'pixel_auroc': 0.981, 'pro': 0.939}
+=== mn_A_L23_256_seed1 12:22:00
+ "image_auroc": 0.999,
+ "pixel_auroc": 0.9896,
+ "pro": 0.939,
+ "seconds_fit": 76.9,
+  bent               {'image_auroc': 0.998, 'pixel_auroc': 0.996, 'pro': 0.981}
+  color              {'image_auroc': 1.0, 'pixel_auroc': 0.995, 'pro': 0.986}
+  flip               {'image_auroc': 1.0, 'pixel_auroc': 0.988, 'pro': 0.959}
+  scratch            {'image_auroc': 0.998, 'pixel_auroc': 0.981, 'pro': 0.937}
+=== mn_A_L23_256_seed2 12:23:34
+ "image_auroc": 0.999,
+ "pixel_auroc": 0.9896,
+ "pro": 0.9394,
+ "seconds_fit": 77.1,
+  bent               {'image_auroc': 0.998, 'pixel_auroc': 0.996, 'pro': 0.982}
+  color              {'image_auroc': 1.0, 'pixel_auroc': 0.995, 'pro': 0.986}
+  flip               {'image_auroc': 1.0, 'pixel_auroc': 0.988, 'pro': 0.959}
+  scratch            {'image_auroc': 0.998, 'pixel_auroc': 0.981, 'pro': 0.937}
+=== mn_B_L2_256 12:25:10
+ "image_auroc": 0.9985,
+ "pixel_auroc": 0.9898,
+ "pro": 0.9564,
+ "seconds_fit": 72.9,
+  bent               {'image_auroc': 1.0, 'pixel_auroc': 0.997, 'pro': 0.984}
+  color              {'image_auroc': 1.0, 'pixel_auroc': 0.996, 'pro': 0.989}
+  flip               {'image_auroc': 1.0, 'pixel_auroc': 0.99, 'pro': 0.967}
+  scratch            {'image_auroc': 0.994, 'pixel_auroc': 0.984, 'pro': 0.948}
+=== mn_C_L23_384 12:26:36
+ "image_auroc": 1.0,
+ "pixel_auroc": 0.9902,
+ "pro": 0.9552,
+ "seconds_fit": 280.9,
+  bent               {'image_auroc': 1.0, 'pixel_auroc': 0.997, 'pro': 0.986}
+  color              {'image_auroc': 1.0, 'pixel_auroc': 0.995, 'pro': 0.989}
+  flip               {'image_auroc': 1.0, 'pixel_auroc': 0.99, 'pro': 0.966}
+  scratch            {'image_auroc': 1.0, 'pixel_auroc': 0.985, 'pro': 0.938}
+=== mn_D_L2_384 12:32:14
+ "image_auroc": 1.0,
+ "pixel_auroc": 0.9882,
+ "pro": 0.9615,
+ "seconds_fit": 273.8,
+  bent               {'image_auroc': 1.0, 'pixel_auroc': 0.996, 'pro': 0.985}
+  color              {'image_auroc': 1.0, 'pixel_auroc': 0.996, 'pro': 0.99}
+  flip               {'image_auroc': 1.0, 'pixel_auroc': 0.989, 'pro': 0.964}
+  scratch            {'image_auroc': 1.0, 'pixel_auroc': 0.987, 'pro': 0.947}
+ALL_DONE

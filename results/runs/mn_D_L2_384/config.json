@@ -1,0 +1,22 @@
+{
+ "root": "data/mvtec_metal_nut/metal_nut",
+ "size": 384,
+ "seed": 0,
+ "n_val": 20,
+ "n_train": null,
+ "backbone": "wide_resnet50_2",
+ "layers": [
+  2
+ ],
+ "out_dim": 1024,
+ "pool": 3,
+ "coreset": 0.1,
+ "sigma": 4,
+ "backend": "torch",
+ "normalize": false,
+ "subset_seed": null,
+ "center_crop": null,
+ "no_maps": true,
+ "name": "mn_D_L2_384",
+ "git": "3749804"
+}

@@ -123,3 +123,22 @@ Also: run src/sanity_check.py on metal_nut first (lighting/file-order confounds,
 - Archive passed xz -t; extracted to data/mvtec_metal_nut/metal_nut. Train/good 220; test: good 22, bent 25, color 22, flip 23, scratch 23 (93 defective). Images 700x700 RGB. Counts match the published split.
 - Lighting: background grey train/good 25.3 vs test/good 27.1 (AUROC 0.91): a consistent but tiny gap (~1.8 of 255 levels, vs 15 levels on screw). test/good vs test/bent 27.1 vs 29.4 (AUROC 0.85); flip 27.7 (0.86). Small, but present: flag it when interpreting results.
 - 'sharp' separates flip from good (AUROC 1.00; 18.2 vs 53.2): expected, a flipped nut shows its smooth underside, so this is the defect itself and not a capture artifact (the metric is image-content dependent). Likewise centroid x for flip (INFO).
+
+## M5b RESULTS: pre-registered transfer check on metal_nut (settings frozen from screw; official raw protocol; fit 220 good (200 after 20 val held out... see config), test 115)
+| run | image AUROC | pixel AUROC | PRO | bank MB | fit s | ms/img | val-max threshold: FPR / recall |
+|---|---|---|---|---|---|---|---|
+| A  L2+3, 256 (seed 0 / 1 / 2) | 0.999 / 0.999 / 0.999 | 0.9897 / 0.9896 / 0.9896 | 0.9396 / 0.9390 / 0.9394 | 84 | 77 | 76 | 0.045 / 1.00 |
+| B  L2, 256 | 0.9985 | 0.9898 | 0.9564 | 42 | 73 | 45 | 0.182 / 1.00 |
+| C  L2+3, 384 | 1.000 | 0.9902 | 0.9552 | 189 | 281 | 288 | 0.091 / 1.00 |
+| D  L2, 384 | 1.000 | 0.9882 | 0.9615 | 94 | 274 | 184 | 0.000 / 0.968 |
+Per type (img/pix/PRO), A: bent .998/.997/.982, color 1.000/.995/.986, flip 1.000/.988/.959, scratch .998/.981/.939. D: bent 1.000/.996/.985, color 1.000/.996/.990, flip 1.000/.989/.964, scratch 1.000/.987/.947.
+Noise floor on this dataset is tiny (3 seeds of A: image 0.999 sd ~0, pixel sd 0.0001, PRO sd 0.0003) because performance is saturated.
+
+Readout against the pre-registered hypotheses
+- IMAGE AUROC IS AT THE CEILING (0.999-1.000): it cannot discriminate between settings. A 0.0005 difference (B vs A) equals ONE misordered good/defect pair out of 22x93 = 2046; not meaningful. My pre-registered rule "difference > 3x noise sd" is degenerate when sd ~ 0 (any single pair would pass), a flaw in how I stated the rule, so for image AUROC the hypotheses are untestable here, not "failed".
+- PRO has headroom and a measurable noise floor: H1 (L2 >= L2+3): B 0.956 vs A 0.939 (+0.017, ~50x the seed sd) SUPPORTED for localisation. H2 (384 > 256): C 0.955 vs A 0.939 (+0.016) SUPPORTED for localisation. H3 (D >= max(B,C)): D 0.9615 vs 0.9564 / 0.9552 (+0.005): SUPPORTED, effects roughly (not fully) additive: the two gains of ~+0.016 combine to +0.022. Pixel AUROC differences are <= 0.0014 (D slightly lowest at 0.9882: tiny).
+- Net: the screw conclusions (shallow layer, higher resolution) TRANSFER to a second object, but only the localisation metric (PRO) can show it. Detection is saturated on metal_nut. Do not read this as proof the same gains hold for image-level detection on harder objects: that evidence comes from screw alone.
+- Weakest defect type: scratch (PRO 0.94-0.95); strongest: color. flip (nut upside down) is detected perfectly (1.000) because the underside LOOKS different: it is a visible-appearance anomaly, not a logical one, so it is not the logical-anomaly test for M8.
+- Thresholding: the same rule (max of 20 held-out good scores) gives wildly different operating points on near-identical rankings: FPR 0.045 (A) / 0.182 (B) / 0.091 (C) / 0.000 with recall 0.968 (D). Perfect ranking does not give a usable threshold; 20 good validation images are too few. Carry into M6.
+- "Too good to be true" checks: no identical-bytes or near-duplicate leakage between train and test (the only sanity "errors" are MVTec's repeated 000.png file names); the background-brightness gap is only ~1.8 of 255 levels (AUROC 0.91), far smaller than screw's 15; 0.999-1.000 on metal_nut is in line with what published PatchCore reports for this category (from memory: ~99.9-100%). Residual risk: the small brightness gap may add a little; not ablated (per-image median normalisation is unsuitable for a black background).
+- Open items in M5: DINO/ViT backbone (needs weight download); L2@384 on screw (D was only run on metal_nut); own-data ablations skipped (decision: no own photos).
