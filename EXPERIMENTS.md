@@ -111,3 +111,15 @@ Runs (run_transfer.sh), official raw protocol, 256px unless stated, coreset 10%,
 Hypotheses (decided in advance): H1 B >= A (layer-2-only transfers). H2 C > A (higher resolution transfers). H3 D >= max(B, C) (effects add). A difference counts only if larger than ~3x the noise sd measured on metal_nut.
 Report as measured, including if they fail to transfer. If H1/H2 fail, the screw conclusions are dataset-specific, and that is the finding.
 Also: run src/sanity_check.py on metal_nut first (lighting/file-order confounds, as found on screw) and report before interpreting results.
+
+---
+## CORRECTION (found while sanity-checking metal_nut, 2026-12-13)
+- The M4a entry said the sanity tool found "file number alone separates train/good from test/good with AUROC 0.94" on MVTec screw, and I interpreted it as a different numbering/shooting order. THAT WAS WRONG. MVTec numbers files from 000 within each folder; train/good has 320 files (0-319) and test/good has 41 (0-40), so test numbers are lower by construction. The cue is an artifact of folder sizes, not of capture order. The same artifact appears on metal_nut (0.95). It would also fire falsely on our own naming scheme because numbering restarts per (split,type).
+- Fix (src/sanity_check.py): removed the file-number cue; capture order is now checked only from real time information: EXIF DateTimeOriginal, or an optional `shot_order` column in log.csv. Tested with a planted "defects shot last" CSV (warns, AUROC 1.00) vs shuffled (no warning).
+- Unchanged and still valid: the screw lighting confound (background brightness AUROC 1.00, verified on raw 1024px files).
+- Also fixed: the screw-region detector assumed dark object on a light background (all metal_nut images were flagged, 0% area). It now uses |pixel - background| > 30, so light-on-dark and shiny-on-paper both work. On metal_nut (black background) the UNDEREXPOSED flag fires on every image by design (background ~27) and is not meaningful there.
+
+## M5b: metal_nut data checks (before any model result)
+- Archive passed xz -t; extracted to data/mvtec_metal_nut/metal_nut. Train/good 220; test: good 22, bent 25, color 22, flip 23, scratch 23 (93 defective). Images 700x700 RGB. Counts match the published split.
+- Lighting: background grey train/good 25.3 vs test/good 27.1 (AUROC 0.91): a consistent but tiny gap (~1.8 of 255 levels, vs 15 levels on screw). test/good vs test/bent 27.1 vs 29.4 (AUROC 0.85); flip 27.7 (0.86). Small, but present: flag it when interpreting results.
+- 'sharp' separates flip from good (AUROC 1.00; 18.2 vs 53.2): expected, a flipped nut shows its smooth underside, so this is the defect itself and not a capture artifact (the metric is image-content dependent). Likewise centroid x for flip (INFO).

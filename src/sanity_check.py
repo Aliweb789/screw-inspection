@@ -11,7 +11,7 @@ Dataset-level checks:
            (near-duplicate = clearly closer to a train image than two genuine train shots are to each other:
             catches copies and quality>=~80 re-saves, NOT heavily re-compressed copies or a different shot of the same placement)
   CSV      log.csv rows without files, files without rows, a screw_id in both train and test (error)
-  CUE      a trivial statistic (background brightness, sharpness, screw area/position, file order) separates
+  CUE      a trivial statistic (background brightness, sharpness, capture order from EXIF/`shot_order`) separates
            good from defective test images, or train-good from test-good (warning): the MVTec `screw` trap.
 Exit code 1 if any error. Writes results/my_screws_sanity.csv (one row per image).
 """
@@ -33,6 +33,17 @@ def list_images(root):
     return out
 
 
+def exif_time(path):
+    """Capture time (epoch seconds) from EXIF DateTimeOriginal, or nan if the file has none."""
+    try:
+        from PIL import Image; import datetime as dt
+        ex = Image.open(path).getexif().get_ifd(0x8769)          # Exif sub-IFD
+        v = ex.get(36867) or Image.open(path).getexif().get(306)  # DateTimeOriginal, else DateTime
+        return dt.datetime.strptime(v, "%Y:%m:%d %H:%M:%S").timestamp() if v else float("nan")
+    except Exception:
+        return float("nan")
+
+
 def crop_img(im, crop):
     if crop is None: return im
     x, y, w, h = crop
@@ -49,7 +60,7 @@ def analyse(path, max_side=512, crop=None):
     h, w = im.shape[:2]; s = max_side / max(h, w)
     g = cv2.cvtColor(cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
     bg = float(np.median(g))                            # assumes paper fills > half the frame
-    m = cv2.morphologyEx((g < bg - 30).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    m = cv2.morphologyEx((np.abs(g.astype(np.int16) - bg) > 30).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))   # object differs from background in EITHER direction (dark-on-light or light-on-dark)
     n, lab, st, cen = cv2.connectedComponentsWithStats(m)
     if n > 1:
         k = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])); x, y, bw, bh, a = st[k]
@@ -60,7 +71,7 @@ def analyse(path, max_side=512, crop=None):
         area, cx, cy, border = 0.0, np.nan, np.nan, False
     thumb = cv2.resize(g, (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32)
     return dict(w=ow, h=oh, bg=bg, sharp=float(cv2.Laplacian(g, cv2.CV_64F).var()), area=area, cx=cx, cy=cy,
-                border=border, md5=hashlib.md5(Path(path).read_bytes()).hexdigest(), thumb=thumb)
+                border=border, t=exif_time(path), md5=hashlib.md5(Path(path).read_bytes()).hexdigest(), thumb=thumb)
 
 
 def mad_sd(x):
@@ -136,6 +147,9 @@ def main(root, log_csv, out_csv, crop=None):
                 x = by_file.get(r["name"])
                 if x and (x["split"] != r["split"] or x["defect_type"] != r["type"]):
                     errors.append(f"CSV says {x['split']}/{x['defect_type']} but file is in {r['split']}/{r['type']}: {r['name']}")
+            if all((x.get("shot_order") or "").strip().lstrip("-").isdigit() for x in L):   # optional CSV column
+                for r in rows:
+                    if r["name"] in by_file: r["t"] = float(by_file[r["name"]]["shot_order"])
             sessions = {x["session"] for x in L}
             if len(sessions) > 1: warns.append(f"{len(sessions)} sessions logged {sorted(sessions)}: check brightness drift between them")
         else:
@@ -155,10 +169,13 @@ def main(root, log_csv, out_csv, crop=None):
                 # brightness/sharpness can never be a real defect signal -> warning; screw area/position can be
                 # the defect itself (bent, missing head) -> information only, but check it is not a framing habit
                 warns.append(("CUE " if k in ("bg", "sharp") else "INFO geometry ") + msg)
-        n = np.array([number_in(r["name"]) for r in a + b], float)
-        if (n >= 0).all() and len(set(n)) > 1:
-            auc = roc_auc_score(y, n)
-            if max(auc, 1 - auc) >= 0.80: warns.append(f"CUE {title}: file number alone gives AUROC {max(auc, 1 - auc):.2f} (shuffle your shooting order)")
+        t = np.array([r.get("t", np.nan) for r in a + b], float)       # capture time / shot order (EXIF or CSV)
+        if not np.isnan(t).any() and len(set(t)) > 1:
+            auc = roc_auc_score(y, t)
+            if max(auc, 1 - auc) >= 0.80:
+                warns.append(f"CUE {title}: capture order alone gives AUROC {max(auc, 1 - auc):.2f} (one class was shot earlier/later: shuffle shooting order)")
+    if all(np.isnan(r.get("t", np.nan)) for r in rows):
+        warns.append("INFO no capture times (no EXIF, no shot_order column in log.csv): shooting-order cue could not be checked")
     tg = [r for r in te if r["type"] == "good"]; trg = ref
     cue(trg, tg, "train/good vs test/good (lighting/session drift)")
     for t in sorted({r["type"] for r in te} - {"good", "missing"}):
