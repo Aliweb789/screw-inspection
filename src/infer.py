@@ -39,3 +39,21 @@ class Detector:
         m = gaussian_filter(m, self.sigma) if self.sigma else m; t["postprocess"] = c() - t0
         t["total"] = sum(t.values())
         return x, m, float(m.max()), t
+
+
+class CoreMLDetector:
+    """Same interface as Detector, backed by the exported CoreML model (src/export_coreml.py). One fused model call, so the
+    stage breakdown is just preprocess / model. fp32 + compute units ALL: verified identical to PyTorch on all 160 test images (M7b)."""
+    def __init__(self, path="results/models/screw_L2_256_fp32.mlpackage", config=CONFIG, units="ALL"):
+        import coremltools as ct
+        self.m = ct.models.MLModel(path, compute_units=getattr(ct.ComputeUnit, units)); self.size = 256
+        self.threshold = json.load(open(config))["threshold_val_max"]; self.dev = type("D", (), {"type": f"coreml-{units.lower()}"})()
+        self.prepare = Detector.prepare.__get__(self)
+
+    def __call__(self, img):
+        from PIL import Image
+        c = time.perf_counter; t = {}
+        t0 = c(); x = self.prepare(img); pil = Image.fromarray(x); t["preprocess"] = c() - t0
+        t0 = c(); o = self.m.predict({"image": pil}); t["coreml model (backbone+search+smoothing)"] = c() - t0
+        m = np.asarray(o["anomaly_map"]).reshape(self.size, self.size); t["total"] = sum(t.values())
+        return x, m, float(np.asarray(o["score"]).ravel()[0]), t
