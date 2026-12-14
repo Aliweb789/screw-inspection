@@ -15,7 +15,7 @@ class Detector:
         self.dev = torch.device(device); fx.dev = self.dev; fx.net.to(self.dev); fx.mean, fx.std = fx.mean.to(self.dev), fx.std.to(self.dev)
         fx._pm = None; self.fx, self.sigma = fx, pc.sigma
         self.bank = pc.bank.to(self.dev); self.size = 256
-        self.threshold = json.load(open(config))["threshold_val_max"]
+        self.threshold = json.load(open(config)).get("threshold_default", json.load(open(config))["threshold_val_max"])
         self.cfg = pc.cfg
 
     def _sync(self):
@@ -47,7 +47,7 @@ class CoreMLDetector:
     def __init__(self, path="results/models/screw_L2_256_fp32.mlpackage", config=CONFIG, units="ALL"):
         import coremltools as ct
         self.m = ct.models.MLModel(path, compute_units=getattr(ct.ComputeUnit, units)); self.size = 256
-        self.threshold = json.load(open(config))["threshold_val_max"]; self.dev = type("D", (), {"type": f"coreml-{units.lower()}"})()
+        self.threshold = json.load(open(config)).get("threshold_default", json.load(open(config))["threshold_val_max"]); self.dev = type("D", (), {"type": f"coreml-{units.lower()}"})()
         self.prepare = Detector.prepare.__get__(self)
 
     def __call__(self, img):

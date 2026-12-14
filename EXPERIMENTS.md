@@ -473,3 +473,6 @@ Conclusions
 3. Costs and prevalence are my assumptions. Without real values the quantile choice cannot be justified, only illustrated.
 4. Real defects help modestly (k=20 gets within 15% of the oracle) but not more than a sensible quantile at this cost ratio; synthetic defects failed again.
 Caveats: 41 good test images (one image = 0.024 of FPR, so R1's realised FPR .098 vs target .05 is 4 vs ~2 images, not significant); single dataset and seed; one cost ratio (20:1) examined; the sensitivity table was examined on test labels and must not be read as a tuned result; the demo still uses 1.191 (unchanged).
+
+### M11 follow-up: demo default threshold changed (2026-12-14)
+At the user's request the demo/`Detector`/`CoreMLDetector` default threshold is now **1.093** (95th percentile of the 320 out-of-fold good scores), read from `threshold_default` in `results/m6_config.json`. The old value (1.191, `threshold_val_max`) stays in the file and is still reachable with the slider. Expected effect on the 160 test images: false alarms 2.4% -> 9.8%, recall 0.655 -> 0.899. Costs behind the choice (miss = 20x false alarm, 5% defects) are assumptions. `demo.py --selftest` passes on both backends (scores unchanged, threshold 1.093). Earlier M6/M9/M10 results used fixed 1.191 and are not re-run.

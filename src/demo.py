@@ -2,7 +2,7 @@
    python src/demo.py            (serves on http://127.0.0.1:7860, local only)
    python src/demo.py --selftest (runs the function on examples, no server)
 Model: WRN50 layer 2, 256 px, 10% coreset, trained on MVTec screw GOOD images only. It only works for THIS part, on THIS kind
-of background, and its threshold was set from 20 good images (see EXPERIMENTS.md M6). The 'simulate' dropdown reproduces the
+of background, and its threshold is the 95th percentile of out-of-fold good scores (EXPERIMENTS.md M11; was max of 20 good images in M6). The 'simulate' dropdown reproduces the
 M6 stress tests so you can watch it fail."""
 import sys, glob, argparse
 from pathlib import Path
@@ -59,7 +59,7 @@ def build():
         with gr.Row():
             with gr.Column():
                 inp = gr.Image(label="screw photo", type="numpy", height=360)
-                thr = gr.Slider(0.8, 2.0, value=det.threshold, step=0.005, label=f"decision threshold (default {det.threshold:.3f} = max score of 20 held-out good images; lower = catches more defects, more false alarms)")
+                thr = gr.Slider(0.8, 2.0, value=det.threshold, step=0.005, label=f"decision threshold (default {det.threshold:.3f} = 95th percentile of out-of-fold good scores (old M6 value 1.191 = max of 20 images, ~99th pct); lower = catches more defects, more false alarms)")
                 how = gr.Dropdown(SIM, value="none", label="simulate a real-world change (reproduces the M6 stress tests)")
                 backend = gr.Radio(BACKENDS, value=BACKENDS[0], label="inference backend (same model, same scores; see EXPERIMENTS.md M7b/M7c)")
                 btn = gr.Button("Inspect", variant="primary")

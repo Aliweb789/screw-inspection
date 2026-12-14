@@ -1,1 +1,1 @@
-{"config": "WRN50 layer2 256px coreset0.1 seed0", "threshold_val_max": 1.191311240196228}
+{"config": "WRN50 layer2 256px coreset0.1 seed0", "threshold_val_max": 1.191311240196228, "threshold_default": 1.0930510818958283, "threshold_default_note": "M11: 95th percentile of 320 out-of-fold good scores (EXPERIMENTS.md M11); threshold_val_max is the old M6 value (max of 20 val images)"}
